@@ -1,0 +1,86 @@
+{
+ "meta": {
+  "note": "Thực phẩm bổ sung ngoài dữ liệu Viện Dinh dưỡng"
+ },
+ "items": [
+  {
+   "group": "Cơm & tinh bột",
+   "name": "Cơm trắng",
+   "kcal100": 130,
+   "p100": 2.4,
+   "f100": 0.2,
+   "c100": 28.6,
+   "src": "USDA FoodData Central",
+   "state": "chín",
+   "serving": {
+    "label": "1 bát",
+    "g": 150
+   },
+   "note": "Gạo trắng nấu chín.",
+   "id": "com-trang"
+  },
+  {
+   "group": "Thịt",
+   "name": "Ức gà không da (chín)",
+   "kcal100": 165,
+   "p100": 31.0,
+   "f100": 3.6,
+   "c100": 0,
+   "src": "USDA FoodData Central",
+   "state": "chín",
+   "id": "uc-ga-khong-da-chin"
+  },
+  {
+   "group": "Thịt",
+   "name": "Thịt gà, nạc (chín)",
+   "kcal100": 190,
+   "p100": 28.9,
+   "f100": 7.4,
+   "c100": 0,
+   "src": "USDA FoodData Central",
+   "state": "chín",
+   "note": "Thịt gà quay/nướng, không da.",
+   "id": "thit-ga-nac-chin"
+  },
+  {
+   "group": "Thịt",
+   "name": "Thăn lợn nạc (chín)",
+   "kcal100": 141,
+   "p100": 25.9,
+   "f100": 3.5,
+   "c100": 0,
+   "src": "USDA FoodData Central",
+   "state": "chín",
+   "note": "Thăn nướng, chỉ phần nạc.",
+   "id": "than-lon-nac-chin"
+  },
+  {
+   "group": "Trứng, sữa, đậu",
+   "name": "Trứng gà luộc",
+   "kcal100": 155,
+   "p100": 12.6,
+   "f100": 10.6,
+   "c100": 1.1,
+   "src": "USDA FoodData Central",
+   "state": "chín",
+   "serving": {
+    "label": "1 quả",
+    "g": 50
+   },
+   "note": "USDA tính 1 quả cỡ lớn = 50 g; trứng thực tế to nhỏ khác nhau, nên cân.",
+   "id": "trung-ga-luoc"
+  },
+  {
+   "id": "ga-xao-nam",
+   "group": "Món Việt",
+   "name": "Gà xào nấm",
+   "kcal100": 149,
+   "p100": 17.8,
+   "f100": 8.9,
+   "c100": 1.3,
+   "state": "món nhà",
+   "src": "Claude ước tính từ ảnh 10/12/2026 (USDA + Viện Dinh dưỡng)",
+   "note": "Công thức ước: gà 90 g, nấm 70 g, dầu 8 g cho 168 g món. Lượng dầu thực tế thay đổi nhiều."
+  }
+ ]
+}
