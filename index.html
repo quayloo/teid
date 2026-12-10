@@ -202,6 +202,10 @@ header[hidden]{display:none}
 .stk.zero .big img.bfl{filter:grayscale(1) opacity(.4)}
 .dy .fl{filter:none}.dy .fl img.fsm{position:absolute;left:50%;top:50%;height:calc(34px*var(--s,1));width:auto;max-width:none;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 4px rgba(255,98,30,.3));pointer-events:none}
 .cb .ci img.fsm{height:calc(16px + 8px*var(--s,1));width:auto;max-width:none;pointer-events:none}
+.tpx{margin-top:12px;background:var(--soft);border-radius:14px;padding:10px 14px;font-size:14px}
+.tpx summary{font-weight:600;cursor:pointer;color:var(--ink)}.tpx ul{list-style:none;margin:8px 0 0;padding:0}
+.tpx li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px dashed var(--line);color:var(--mut)}.tpx li b{color:var(--ink);font-weight:600}
+.um{margin-top:12px}.um button{border-radius:9px;font-weight:600;font-size:14px;color:var(--mut)}.um button.on{background:var(--moss);color:#fff}
 /* Trang chính vừa một màn hình: khoảng cách và vòng tròn co giãn theo chiều cao màn hình */
 :root{--g:clamp(8px,calc(4dvh - 18px),20px)}
 .app{padding-bottom:calc(var(--g) + env(safe-area-inset-bottom,0px))}
@@ -670,7 +674,7 @@ function lib(){const isE=libMode==='e',src=libSrc();$('ext').hidden=isE;$('lS').
     h+=`<button class="li" data-id="${esc(x.id)}"><div><h3>${esc(x.name)}${isE?'':`<span class="ub${x.portion?' s':''}">${x.portion?'suất':'100 g'}</span>`}</h3><p>${sub}</p></div><span class="plus">+</span></button>`}
   if(total>libMax)h+=`<button class="addm" id="more" style="width:100%">Hiện thêm</button>`;
   $('lst').innerHTML=h;$('more')&&($('more').onclick=()=>{libMax+=150;lib()});
-  $('libNote').textContent=libKind==='d'?`${fmt(vD.length)} món theo cơ sở dữ liệu món ăn của Viện Dinh dưỡng (tải ngày 10/12/2026), số liệu cho 1 suất; nguồn không công bố khối lượng suất.`
+  $('libNote').textContent=libKind==='d'?`${fmt(vD.length)} món theo cơ sở dữ liệu món ăn của Viện Dinh dưỡng (tải ngày 10/12/2026), số liệu cho 1 suất; ${fmt(vD.filter(d=>d.tp).length)} món có định lượng thành phần nên nhập được theo gram.`
     :libKind==='f'?`${fmt(vF.length)} thực phẩm theo cơ sở dữ liệu thành phần thực phẩm của Viện Dinh dưỡng (tải ngày 10/12/2026), tính cho 100 g phần ăn được, thường là thực phẩm sống: cân trước khi chế biến. Thêm một số món chín theo USDA.`
     :`Món ăn (nhãn "suất"): số liệu cho 1 suất theo cơ sở dữ liệu món ăn của Viện Dinh dưỡng, nhập theo số suất. Thực phẩm (nhãn "100 g"): số liệu cho 100 g phần ăn được, thường là đồ sống, nhập theo gram. Tải ngày 10/12/2026; bổ sung một số mục theo USDA.`}
 
@@ -687,20 +691,22 @@ $('ov').onclick=e=>{if(e.target===$('ov'))closeSheet()};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const dayLbl=()=>sel===ymd(new Date())?'hôm nay':dm(sel);
 
-function openFood(x){const por=!!x.portion,base=por?1:(x.serving?.g||100);let slot=pendSlot||defSlot();
-  const qc=por?[0.5,1,1.5,2]:[...(x.serving?[x.serving.g]:[]),50,100,150,200].filter((v,i,a)=>a.indexOf(v)===i);
+function openFood(x,gm){if(gm&&!(x.portion&&x.portionG))gm=false;const por=!!x.portion&&!gm,W=x.portionG,base=gm?W:por?1:(x.serving?.g||100);let slot=pendSlot||defSlot();
+  const qc=gm?[.5,1,1.5].map(r=>Math.round(W*r)):por?[0.5,1,1.5,2]:[...(x.serving?[x.serving.g]:[]),50,100,150,200].filter((v,i,a)=>a.indexOf(v)===i);
+  const tpH=x.tp?`<details class="tpx"><summary>Thành phần 1 ${esc(x.portionLabel||'suất')} · ${fmt(W)} g</summary><ul>${x.tp.map(t=>`<li><span>${esc(t[0])}</span><b class="num">${fmt(t[1],1)} ${t[2]==='ml'?'ml':'g'}</b></li>`).join('')}</ul></details>`:'';
+  const segH=x.portion&&W?`<div class="seg2 um" id="uM"><button data-m="s"${gm?'':' class="on"'}>Theo ${esc(x.portionLabel||'suất')}</button><button data-m="g"${gm?' class="on"':''}>Theo gram</button></div>`:'';
   const foot=`<p class="sfoot">${esc(x.src)}${x.code?' · '+esc(x.code):''}${x.region?' · '+esc(x.region):''}${x.state?' · '+esc(x.state):''}${x.na100!=null||x.naPortion!=null?` · natri ${fmt(x.portion?x.naPortion:x.na100,0)} mg/${x.portion?'suất':'100 g'}`:''}${x.note?'<br>'+esc(x.note):''}</p>`;
   sheet(`<h2 id="shT">${esc(x.name)}</h2>${x.warn?`<p class="tip" style="margin-top:4px;color:var(--coral)">Số liệu nguồn lệch: năng lượng không khớp đạm, béo, bột đường.</p>`:''}
   <div class="r4"><div class="k"><b class="num" id="rk">0</b><span>kcal</span></div><div><b class="num" id="rp">–</b><span>đạm g</span></div><div><b class="num" id="rf">–</b><span>béo g</span></div><div><b class="num" id="rc">–</b><span>bột đường g</span></div></div>
-  <p class="lbl">${por?'Số '+esc(x.portionLabel||'suất'):'Khối lượng (gram)'}</p>
+  ${tpH}${segH}<p class="lbl">${por?'Số '+esc(x.portionLabel||'suất'):'Khối lượng (gram)'}</p>
   <div class="qty"><button id="qm" aria-label="Giảm">−</button><input id="qv" type="number" inputmode="decimal" min="0" step="${por?0.5:5}" value="${base}"><button id="qp" aria-label="Tăng">+</button></div>
-  <div class="chips">${qc.map(v=>`<button class="chip" data-q="${v}">${por?fmt(v,1)+' '+esc(x.portionLabel||'suất'):(x.serving&&v===x.serving.g?esc(x.serving.label)+' · ':'')+v+' g'}</button>`).join('')}</div>
+  <div class="chips">${qc.map((v,i)=>`<button class="chip" data-q="${v}">${gm?['½','1','1½'][i]+' '+esc(x.portionLabel||'suất')+' · '+fmt(v)+' g':por?fmt(v,1)+' '+esc(x.portionLabel||'suất'):(x.serving&&v===x.serving.g?esc(x.serving.label)+' · ':'')+v+' g'}</button>`).join('')}</div>
   <p class="lbl">Bữa</p><div class="chips" id="sl">${SLOTS.map(s=>`<button class="chip${s===slot?' on':''}" data-s="${s}">${SLN[s]}</button>`).join('')}</div>
   <div class="fm" style="margin-top:12px"><label class="w">Giờ ăn<input id="tm" type="time" value="${pendTime||slotTime(slot)}"></label></div>
   <button class="go" id="go">Thêm vào ${dayLbl()}</button>${foot}`);let tmEdited=false;$('tm').oninput=()=>tmEdited=true;
-  const qv=$('qv'),nut=(v,a,b)=>{const z=por?x[b]:x[a];return z==null||z===''?null:(por?v*z:v*z/100)},calc=()=>{const v=Math.max(0,+qv.value||0);const k=por?v*x.kcalPortion:v*x.kcal100/100,p=nut(v,'p100','pPortion'),f=nut(v,'f100','fPortion'),c=nut(v,'c100','cPortion');
+  const qv=$('qv'),sc=v=>gm?v/W:v,nut=(v,a,b)=>{const z=(por||gm)?x[b]:x[a];return z==null||z===''?null:((por||gm)?sc(v)*z:v*z/100)},calc=()=>{const v=Math.max(0,+qv.value||0);const k=(por||gm)?sc(v)*x.kcalPortion:v*x.kcal100/100,p=nut(v,'p100','pPortion'),f=nut(v,'f100','fPortion'),c=nut(v,'c100','cPortion');
     $('rk').textContent=fmt(k);$('rp').textContent=p==null?'–':fmt(p,1);$('rf').textContent=f==null?'–':fmt(f,1);$('rc').textContent=c==null?'–':fmt(c,1);$('go').disabled=!v;return{v,k,p,f,c}};calc();
-  qv.oninput=calc;$('qm').onclick=()=>{qv.value=Math.max(0,(+qv.value||0)-(por?0.5:10));calc()};$('qp').onclick=()=>{qv.value=(+qv.value||0)+(por?0.5:10);calc()};
+  qv.oninput=calc;if($('uM'))$('uM').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||(b.dataset.m==='g')===!!gm)return;const tv=$('tm').value;const ps=pendSlot,pt=pendTime;pendTime=tmEdited?tv:pendTime;pendSlot=slot;openFood(x,b.dataset.m==='g');pendSlot=ps;pendTime=pt};$('qm').onclick=()=>{qv.value=Math.max(0,(+qv.value||0)-(por?0.5:10));calc()};$('qp').onclick=()=>{qv.value=(+qv.value||0)+(por?0.5:10);calc()};
   $('shB').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{qv.value=b.dataset.q;calc()});
   $('sl').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;slot=b.dataset.s;$('sl').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));if(!tmEdited)$('tm').value=slotTime(slot)};
   $('go').onclick=async()=>{const {v,k,p,f,c}=calc();if(!v)return;$('go').disabled=true;const r1=z=>Math.round(z*10)/10;
@@ -893,7 +899,7 @@ const ro2=new ResizeObserver(chart2);ro2.observe($('c2'));
 render();route();
 (async()=>{try{const [a,b]=await Promise.all(['data/vdd-thuc-pham.json','data/vdd-mon-an.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})));
   vF=a.items.map(o=>({id:'vf-'+o.c,code:o.c,name:o.n,en:o.en,group:o.g,kcal100:o.k,p100:o.p,f100:o.f,c100:o.cb,fib100:o.x,na100:o.na,warn:o.w,state:'100 g phần ăn được',src:'Viện Dinh dưỡng · CSDL thành phần thực phẩm'}));
-  vD=b.items.map(o=>({id:'vd-'+o.c,code:o.c,name:o.n,en:o.en,group:o.g,region:o.r,portion:true,portionLabel:'suất',kcalPortion:o.k,pPortion:o.p,fPortion:o.f,cPortion:o.cb,naPortion:o.na,warn:o.w,state:'món',src:'Viện Dinh dưỡng · CSDL món ăn',note:'Số liệu cho 1 suất; nguồn không công bố khối lượng suất.'}));
+  vD=b.items.map(o=>({id:'vd-'+o.c,code:o.c,name:o.n,en:o.en,group:o.g,region:o.r,portion:true,portionLabel:'suất',kcalPortion:o.k,pPortion:o.p,fPortion:o.f,cPortion:o.cb,naPortion:o.na,warn:o.w,state:'món',src:'Viện Dinh dưỡng · CSDL món ăn',tp:o.tp,portionG:o.wt||undefined,note:o.tp?'Định lượng thành phần đọc từ ảnh món trên trang Viện Dinh dưỡng; 1 ml tính bằng 1 g.':'Số liệu cho 1 suất; ảnh món của nguồn chưa đọc được định lượng thành phần.'}));
   if(location.hash==='#thu-vien')lib()}catch(e){vLoad='Không tải được dữ liệu Viện Dinh dưỡng: '+(e?.message||e);if(location.hash==='#thu-vien')lib()}})();
 
 const KEY='teid-data-v1';
