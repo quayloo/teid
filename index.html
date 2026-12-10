@@ -188,6 +188,19 @@ header[hidden]{display:none}
 .pb{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
 .pb div{height:100%;border-radius:3px;width:0;transition:width .8s}
 </style>
+<style>
+/* Gọn trang chính: vừa một màn hình khi các mục đang thu gọn */
+.app{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+header{padding-bottom:6px}.bar{height:44px}.strip{margin-top:6px}
+#v-today .stk{margin-top:6px;padding:10px 14px;gap:12px}
+#v-today .stk .big{width:66px;height:66px}#v-today .stk .big svg{width:50px;height:50px}
+#v-today .stk .n{font-size:34px}#v-today .smsg{margin-top:2px}
+#v-today .hero{margin-top:10px;padding:12px 16px}
+#v-today .ring{width:clamp(136px,calc(100dvh - 520px),min(44vw,180px));container-type:inline-size}
+#v-today .rc b{font-size:min(40px,21cqw)}#v-today .rc span{font-size:min(12px,7.5cqw)}
+#v-today .mrow{margin-top:10px}#v-today .mc{padding:10px 12px}#v-today .pb{margin-top:6px}
+#v-today .card.dd{margin-top:10px;padding:14px 18px}
+</style>
 <section class="hero" aria-label="Ngân sách calo trong ngày">
   <div class="hrow">
     <div class="side eat" aria-label="Đã ăn"><svg class="si" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1 1-1.5 1-2.5M12 7c0-1 1-1.5 1-2.5M16 7c0-1 1-1.5 1-2.5"/></svg><b class="num" id="hEat">0</b><small id="hEatT"></small></div>
