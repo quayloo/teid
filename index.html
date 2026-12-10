@@ -483,17 +483,19 @@ function lib(){const isE=libMode==='e',src=libSrc();for(const [b,m] of [['sD','d
     $('lst').innerHTML=L.length?`<div style="padding:12px 0">${spTiles(L)}</div>`:`<p class="tip">Không tìm thấy “${esc($('q').value)}”.</p>`;
     $('libNote').textContent=`Hệ số MET theo 2024 Adult Compendium; pickleball theo Smith, Buchanan & Dalleck. Calo tính theo cân nặng ${fmt(kg,1)} kg.`;return}
   if(!src.length){$('lst').innerHTML=`<p class="tip">${vLoad||(loaded?'Thư viện chưa có dữ liệu.':'Đang tải thư viện…')}</p>`;return}
-  if(!items.length){$('lst').innerHTML=`<p class="tip">Không tìm thấy “${esc($('q').value)}”. Dùng nút Thêm món tự nhập, hoặc gửi ảnh, tên món cho Claude.</p>`;return}
+  const om=libMode==='d'?'f':'d',oth=q?(om==='d'?[...vD,...foods.filter(isDish)]:[...vF,...foods.filter(x=>!isDish(x))]).filter(x=>norm(x.name+' '+(x.en||'')+' '+(x.code||'')+' '+x.group).includes(q)).length:0;
+  const hint=oth?`<button class="addm" id="othT" style="width:100%;text-align:left">Có ${fmt(oth)} kết quả ở mục ${om==='d'?'Món ăn':'Thực phẩm'} →</button>`:'';
+  if(!items.length){$('lst').innerHTML=`${hint}<p class="tip">Không tìm thấy “${esc($('q').value)}” ở mục này.${oth?'':' Dùng nút Thêm món tự nhập, hoặc gửi ảnh, tên món cho Claude.'}</p>`;$('othT')&&($('othT').onclick=()=>$(om==='d'?'sD':'sF').click());return}
   const qn=q;items.sort((a,b)=>(qn?(norm(a.name).startsWith(qn)?0:1)-(norm(b.name).startsWith(qn)?0:1):0)||groups.indexOf(a.group)-groups.indexOf(b.group)||a.name.localeCompare(b.name,'vi'));
   const total=items.length;items=items.slice(0,libMax);
-  let h=`<p class="tip" style="margin:6px 0 2px">${fmt(total)} kết quả${total>items.length?` · đang hiện ${fmt(items.length)}`:''}</p>`,cg=null;
+  let h=`<p class="tip" style="margin:6px 0 2px">${fmt(total)} kết quả${total>items.length?` · đang hiện ${fmt(items.length)}`:''}</p>${hint}`,cg=null;
   for(const x of items){if(!libGroup&&!q&&x.group!==cg){cg=x.group;h+=`<div class="gh">${esc(cg)}</div>`}
     const warn=x.warn?' · <span style="color:var(--coral)">số liệu nguồn lệch</span>':'';
     const sub=!isE?(x.portion?`<span class="k">${fmt(x.kcalPortion)} kcal</span>/${esc(x.portionLabel||'suất')}${x.region?' · '+esc(x.region):''}${warn}${x.pPortion!=null||x.fPortion!=null?`<br>Đạm ${mv(x.pPortion)} · Béo ${mv(x.fPortion)} · Bột đường ${mv(x.cPortion)}`:'<br>Nguồn chỉ có năng lượng'}`:`<span class="k">${fmt(x.kcal100)} kcal</span>/100 g${x.state?' · '+esc(x.state):''}${warn}<br>Đạm ${mv(x.p100)} · Béo ${mv(x.f100)} · Bột đường ${mv(x.c100)}${x.fib100!=null?' · Xơ '+mv(x.fib100):''}`)
       :`MET ${fmt(x.met,1)} · <span class="k">${fmt(x.met*kg*0.5)} kcal</span>/30 phút${x.note?' · '+esc(x.note):''}`;
     h+=`<button class="li" data-id="${esc(x.id)}"><div><h3>${esc(x.name)}</h3><p>${sub}</p></div><span class="plus">+</span></button>`}
   if(total>items.length)h+=`<button class="addm" id="more" style="width:100%">Hiện thêm</button>`;
-  $('lst').innerHTML=h;$('more')&&($('more').onclick=()=>{libMax+=150;lib()});
+  $('lst').innerHTML=h;$('othT')&&($('othT').onclick=()=>$(om==='d'?'sD':'sF').click());$('more')&&($('more').onclick=()=>{libMax+=150;lib()});
   $('libNote').textContent=libMode==='d'?`${fmt(vD.length)} món theo cơ sở dữ liệu món ăn của Viện Dinh dưỡng (tải ngày 10/12/2026), số liệu cho 1 suất; nguồn không công bố khối lượng suất.`
     :libMode==='f'?`${fmt(vF.length)} thực phẩm theo cơ sở dữ liệu thành phần thực phẩm của Viện Dinh dưỡng (tải ngày 10/12/2026), tính cho 100 g phần ăn được, thường là thực phẩm sống: cân trước khi chế biến. Thêm một số món chín theo USDA.`
     :`${exs.length} bài · MET theo 2024 Adult Compendium. Calo tính theo cân nặng ${fmt(kg,1)} kg.`}
@@ -681,12 +683,15 @@ $('addW').onclick=openSports;
 $('addKg').onclick=openKg;$('addF').onclick=openManual;
 for(const [b,m] of [['sD','d'],['sF','f'],['sE','e']])$(b).onclick=()=>{libMode=m;libGroup='';libMax=150;lib();scrollTo(0,0)};
 $('q').oninput=()=>{libMax=150;lib()};
+// Ẩn bàn phím khi bấm Tìm/Enter hoặc khi bắt đầu cuộn danh sách.
+$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('q').blur()}};
+addEventListener('touchmove',()=>{if(document.activeElement===$('q'))$('q').blur()},{passive:true});
 $('chips').onclick=e=>{const b=e.target.closest('[data-g]');if(b){libGroup=b.dataset.g;libMax=150;lib()}};
 $('lst').onclick=e=>{const sp=e.target.closest('[data-sp]');if(sp)return openSport(SP.find(p=>p.k===sp.dataset.sp));const b=e.target.closest('[data-id]');if(!b)return;const x=(libMode==='e'?exs:allFoods()).find(i=>i.id===b.dataset.id);if(x)(libMode==='e'?openEx:openFood)(x)};
 addEventListener('hashchange',route);
 const ro1=new ResizeObserver(chart1);ro1.observe($('c1'));const ro2=new ResizeObserver(chart2);ro2.observe($('c2'));
 render();route();
-(async()=>{try{const [a,b]=await Promise.all(['data/vdd-thuc-pham.json','data/vdd-mon-an.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})));
+(async()=>{try{const [a,b]=await Promise.all(['data/vdd-thuc-pham.json','data/vdd-mon-an.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})));
   vF=a.items.map(o=>({id:'vf-'+o.c,code:o.c,name:o.n,en:o.en,group:o.g,kcal100:o.k,p100:o.p,f100:o.f,c100:o.cb,fib100:o.x,na100:o.na,warn:o.w,state:'100 g phần ăn được',src:'Viện Dinh dưỡng · CSDL thành phần thực phẩm'}));
   vD=b.items.map(o=>({id:'vd-'+o.c,code:o.c,name:o.n,en:o.en,group:o.g,region:o.r,portion:true,portionLabel:'suất',kcalPortion:o.k,pPortion:o.p,fPortion:o.f,cPortion:o.cb,naPortion:o.na,warn:o.w,state:'món',src:'Viện Dinh dưỡng · CSDL món ăn',note:'Số liệu cho 1 suất; nguồn không công bố khối lượng suất.'}));
   if(location.hash==='#thu-vien')lib()}catch(e){vLoad='Không tải được dữ liệu Viện Dinh dưỡng: '+(e?.message||e);if(location.hash==='#thu-vien')lib()}})();
@@ -730,9 +735,13 @@ function meSave(){const n=id=>{const v=$(id).value.trim();return v===''?null:+v}
 function loadFoods(){foods=[...extraFoods,...(store.foods||[])];if(location.hash==='#thu-vien')lib()}
 loadStore();loaded=true;render();route();
 $('onb').hidden=!!prof.kcalTarget;$('onb').onclick=()=>location.hash='#ho-so';
-Promise.all(['data/thuc-pham-bo-sung.json','data/bai-tap.json'].map(u=>fetch(u).then(r=>r.json()))).then(([a,b])=>{extraFoods=a.items;exs=b.items;loadFoods()}).catch(e=>{$('st').textContent='Không tải được thư viện: '+(e?.message||e)});
+Promise.all(['data/thuc-pham-bo-sung.json','data/bai-tap.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))).then(([a,b])=>{extraFoods=a.items;exs=b.items;loadFoods()}).catch(e=>{$('st').textContent='Không tải được thư viện: '+(e?.message||e)});
 try{navigator.storage?.persist?.()}catch(e){}
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+  // Khi có bản mới: service worker mới tiếp quản thì tải lại trang một lần để dùng ngay.
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}))}
 function bkNote(){const n=Object.keys(days).length;$('bkNote').textContent=`${n} ngày có ghi chép${store.lastBackup?` · sao lưu lần cuối ${store.lastBackup}`:' · chưa sao lưu lần nào'}. Dữ liệu chỉ nằm trên máy này: nên sao lưu mỗi tuần.`}
 bkNote();
 $('bExp').onclick=()=>{store.lastBackup=ymd(new Date());persist();const b=new Blob([JSON.stringify(store,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`teid-sao-luu-${ymd(new Date())}.json`;document.body.appendChild(a);a.click();a.remove();bkNote();toast('Đã tạo tệp sao lưu')};

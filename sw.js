@@ -1,9 +1,9 @@
 // Bộ nhớ đệm để app chạy được khi không có mạng. Đổi VERSION khi cập nhật dữ liệu lớn.
-const VERSION = 'teid-v13';
+const VERSION = 'teid-v14';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'data/vdd-thuc-pham.json', 'data/vdd-mon-an.json',
   'data/thuc-pham-bo-sung.json', 'data/bai-tap.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
@@ -13,7 +13,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(fetch(req).then(res => {
+  // cache:'no-cache' buộc hỏi lại máy chủ (bỏ qua bộ đệm HTTP 10 phút của GitHub Pages).
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
