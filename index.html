@@ -326,14 +326,14 @@ svg text{font:12px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
   <div class="wcard"><div class="wbig"><b class="num" id="wNow">–</b><span id="wDate">kg</span></div>
   <div><div class="wtrack"><div id="wBar"></div></div><div class="wlab"><span id="wStart"></span><span id="wGoalL"></span></div></div></div>
   <p class="tip" id="wTip" hidden></p>
-  <div class="fig" style="margin-top:14px;height:240px"><svg id="c2" role="img" aria-label="Biểu đồ cân nặng và calo theo ngày"></svg></div>
-  <div class="lg"><span><i style="background:var(--ink);height:3px"></i>Cân nặng (kg, trục phải)</span><span><i style="background:var(--mut);height:2px"></i>Lộ trình</span><span><i style="background:var(--food)"></i>Đã ăn (kcal, trục trái)</span><span><i style="background:#e5483b"></i>Vượt ngân sách</span></div>
+  <div class="fig" style="margin-top:14px;height:240px"><svg id="c2" role="img" aria-label="Biểu đồ cân nặng và calo thâm hụt theo ngày"></svg></div>
+  <div class="lg"><span><i style="background:var(--ink);height:3px"></i>Cân nặng</span><span><i style="background:var(--mut);height:2px"></i>Lộ trình</span><span><i style="background:var(--food)"></i>Thâm hụt</span><span><i style="background:#e5483b"></i>Dư calo</span></div>
 </section>
-<section class="card"><div class="ch"><h2>Dữ liệu</h2><span>lưu trên máy này</span></div>
+<section class="card"><div class="ch"><h2>Dữ liệu</h2></div>
   <div class="ext dbt" style="margin-top:0"><button id="bImp" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Nhập mã</button><button id="bExp" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Sao lưu</button><button id="bRes" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Khôi phục</button></div>
   <input type="file" id="fRes" accept="application/json,.json" hidden>
   <p class="tip" id="bkNote"></p>
-  <p class="tip">Nguồn: món ăn, thực phẩm theo Viện Dinh dưỡng Quốc gia (tải ngày 10/12/2026), bổ sung USDA FoodData Central; bài tập theo 2024 Adult Compendium. Sai số ±20–30%: xem xu hướng cân theo tuần để chỉnh mục tiêu sau 3–4 tuần.</p><div class="plan" id="plan" hidden></div></section>
+  <p class="sfoot" style="margin-top:10px">Nguồn: Viện Dinh dưỡng Quốc gia (10/12/2026), USDA, 2024 Adult Compendium</p><div class="plan" id="plan" hidden></div></section>
 <section class="card dd" id="secP"><button class="ch ddh" id="bProf" aria-expanded="false"><h2>Hồ sơ &amp; mục tiêu</h2><span><span id="pSum"></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button></section>
 </main>
 
@@ -612,9 +612,9 @@ function today(){const d=days[sel],t=tot(d),B=budget(t),left=B-t.kin,C=2*Math.PI
 }
 // Thẻ cân nặng (trang Tiến độ): luôn hiện lần cân mới nhất.
 function wCard(){const t0=ymd(new Date()),lw=lastW(t0),s0=+prof.startWeight||0,g=+prof.goalWeight||0;
-  $('wNow').textContent=lw?fmt(lw.v,1):'–';$('wDate').textContent=lw?(lw.k===t0?'kg · cân hôm nay':'kg · lần cân '+dm(lw.k)):'kg';
+  $('wNow').textContent=lw?fmt(lw.v,1):'–';$('wDate').textContent=lw&&lw.k!==t0?'kg · '+dm(lw.k):'kg';
   $('wBar').style.width=lw&&s0&&g?Math.max(0,Math.min(100,(s0-lw.v)/(s0-g)*100))+'%':'0';
-  $('wStart').textContent=s0?`Bắt đầu ${fmt(s0,1)} kg`:'';$('wGoalL').textContent=g?`Mục tiêu ${fmt(g,1)} kg`:'';
+  $('wStart').textContent=s0?`${fmt(s0,1)} kg`:'';$('wGoalL').textContent=g?`${fmt(g,1)} kg`:'';
   $('wTip').textContent=lw&&g?`Còn ${fmt(Math.max(0,lw.v-g),1)} kg. Cân 1–2 lần/tuần, buổi sáng, trước khi ăn, để so sánh chính xác.`:''}
 
 const isDish=x=>x.portion||x.group==='Món Việt';
@@ -800,14 +800,16 @@ function prog(){const ws=weights(),s0=+prof.startWeight||0,g=+prof.goalWeight||0
 function chart2(){const s=$('c2'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const ws=weights(),g=+prof.goalWeight||0,s0=+prof.startWeight||0,rate=+prof.weeklyLossKg||0.5;
   const t0k=ymd(new Date());let startK=prof.startDate||ws[0]?.k||t0k;let a0=parse(startK);const N0=Math.round((parse(t0k)-a0)/864e5)+1;
   if(N0>60){a0=parse(t0k);a0.setDate(a0.getDate()-59)}if(N0<14){a0=parse(t0k);a0.setDate(a0.getDate()-13)}
-  const D=[];for(const d=new Date(a0);ymd(d)<=t0k;d.setDate(d.getDate()+1)){const k=ymd(d),t=tot(days[k]);D.push({k,d:new Date(d),kin:t.kin,B:t.n?budget(t):0})}
+  const D=[];for(const d=new Date(a0);ymd(d)<=t0k;d.setDate(d.getDate()+1)){const k=ymd(d),t=tot(days[k]);D.push({k,d:new Date(d),df:t.n&&prof.tdee?Math.round(prof.tdee+t.out-t.kin):null})}
   const n=D.length,L=34,R=34,T=12,B=24,cw=(W-L-R)/n,X=i=>L+cw*(i+.5);
-  const kTop=Math.ceil(Math.max(1500,+prof.kcalTarget||0,...D.map(o=>o.kin))/500)*500,yk=v=>T+(H-T-B)*(1-v/kTop);
+  // Thâm hụt = tiêu hao không tính tập (TDEE) + calo đốt thêm khi tập − calo ăn vào. Dương: thâm hụt (xanh); âm: dư (đỏ).
+  const dv=D.map(o=>o.df).filter(v=>v!=null),tgt=+prof.deficit||0,kTop=Math.ceil(Math.max(1000,tgt*1.6,...dv)/250)*250,kBot=-Math.ceil(Math.max(250,...dv.map(v=>-v))/250)*250,yk=v=>T+(H-T-B)*(kTop-v)/(kTop-kBot);
   const wv=[...ws.map(w=>w.v),s0,g].filter(Boolean),lo=Math.floor(Math.min(...wv)-.5),hi=Math.ceil(Math.max(...wv)+.5),yw=v=>T+(H-T-B)*(hi-v)/(hi-lo);
-  let h='';for(let v=0;v<=kTop;v+=kTop>2500?1000:500)h+=`<line x1="${L}" x2="${W-R}" y1="${yk(v)}" y2="${yk(v)}" stroke="var(--line)"/><text x="${L-5}" y="${yk(v)+4}" text-anchor="end">${v}</text>`;
+  let h='';const st=(kTop-kBot)>1500?500:250;for(let v=kBot;v<=kTop;v+=st)h+=`<line x1="${L}" x2="${W-R}" y1="${yk(v)}" y2="${yk(v)}" stroke="var(--line)"${v===0?' stroke-width="1.5"':''}/><text x="${L-5}" y="${yk(v)+4}" text-anchor="end">${v}</text>`;
+  if(tgt)h+=`<line x1="${L}" x2="${W-R}" y1="${yk(tgt)}" y2="${yk(tgt)}" stroke="var(--food)" stroke-dasharray="4 4"/>`;
   const ws2=Math.max(1,Math.round((hi-lo)/4));for(let v=lo;v<=hi;v+=ws2)h+=`<text x="${W-R+5}" y="${yw(v)+4}">${v}</text>`;
   const bw=Math.max(2,Math.min(14,cw*.62));
-  D.forEach((o,i)=>{if(o.kin)h+=`<rect x="${X(i)-bw/2}" y="${yk(o.kin)}" width="${bw}" height="${yk(0)-yk(o.kin)}" rx="${Math.min(3,bw/2)}" fill="${o.B&&o.kin>o.B?'#e5483b':'var(--food)'}" opacity=".55"/>`;
+  D.forEach((o,i)=>{if(o.df!=null&&o.df!==0){const y1=yk(Math.max(0,o.df)),y2=yk(Math.min(0,o.df));h+=`<rect x="${X(i)-bw/2}" y="${y1}" width="${bw}" height="${y2-y1}" rx="${Math.min(3,bw/2)}" fill="${o.df<0?'#e5483b':'var(--food)'}" opacity=".6"/>`}
     const step=n>30?7:n>14?3:2;if(i%step===(n-1)%step)h+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" ${o.k===t0k?'style="fill:var(--ink);font-weight:700"':''}>${o.d.getDate()}/${o.d.getMonth()+1}</text>`});
   const idx=k=>(parse(k)-a0)/864e5;
   if(prof.startDate&&g&&s0){const st=parse(prof.startDate),dl=(s0-g)/rate*7,i0=idx(prof.startDate),i1=n-1,wAt=i=>s0-(rate/7)*Math.min(dl,Math.max(0,i-i0));
@@ -913,7 +915,8 @@ if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}))}
-function bkNote(){const n=Object.keys(days).length;$('bkNote').textContent=`${n} ngày có ghi chép${store.lastBackup?` · sao lưu lần cuối ${store.lastBackup}`:' · chưa sao lưu lần nào'}. Dữ liệu chỉ nằm trên máy này: nên sao lưu mỗi tuần.`}
+// Chỉ nhắc khi đã quá 7 ngày chưa sao lưu (dữ liệu chỉ nằm trên máy).
+function bkNote(){const lb=store.lastBackup,old=!lb||!/^\d{4}-\d{2}-\d{2}$/.test(lb)||(Date.now()-parse(lb).getTime()>7*864e5);const e=$('bkNote');e.textContent=old&&Object.keys(days).length?(lb?`Lần sao lưu cuối ${/^\d{4}-/.test(lb)?dm(lb):lb}. Nên sao lưu mỗi tuần.`:'Chưa sao lưu lần nào. Nên sao lưu mỗi tuần.'):'';e.hidden=!e.textContent}
 bkNote();
 $('bExp').onclick=()=>{store.lastBackup=ymd(new Date());persist();const b=new Blob([JSON.stringify(store,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`teid-sao-luu-${ymd(new Date())}.json`;document.body.appendChild(a);a.click();a.remove();bkNote();toast('Đã tạo tệp sao lưu')};
 $('bRes').onclick=()=>$('fRes').click();
