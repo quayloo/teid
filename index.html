@@ -120,6 +120,12 @@ header[hidden]{display:none}
 .em2{position:absolute;left:50%;bottom:20px;width:4px;height:4px;border-radius:50%;background:#ffe08a;box-shadow:0 0 6px 1px rgba(255,200,80,.9);opacity:0;animation:emb2 3.73s cubic-bezier(.25,.6,.4,1) infinite}
 @keyframes emb2{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:1}100%{transform:translate(var(--x),-70px) scale(.3);opacity:0}}
 .stk.zero .bp,.stk.zero .big{animation:none}.stk.zero .em2{display:none}.stk.zero .bwv{filter:none}.stk.zero .big svg{filter:grayscale(1) opacity(.35)}
+.sring{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);transform:rotate(-90deg);pointer-events:none}.sring .rt{fill:none;stroke:rgba(255,255,255,.22);stroke-width:3}.sring .rp{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .8s}
+.bfl{transform-origin:50% 90%}.sbd{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:0;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.22)}.sbd[hidden]{display:none}
+.stk.t1 .bo,.stk.t1 .bm{animation-duration:6s}.stk.t1 .b1,.stk.t1 .b2{display:none}
+.stk.boom .bfl{animation:boom 1.3s cubic-bezier(.3,1.6,.5,1)}@keyframes boom{0%{transform:scale(1)}35%{transform:scale(1.4)}100%{transform:scale(1)}}
+.burst{position:absolute;left:50%;top:55%;width:5px;height:5px;border-radius:50%;background:#fff3b0;box-shadow:0 0 8px 2px rgba(255,210,90,.9);animation:bst 1.4s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes bst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(.2);opacity:0}}
 .stk.zero .big{background:var(--soft)}.stk.zero .big svg{filter:grayscale(1) opacity(.35);animation:none}
 
 .stk .n{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1}
@@ -486,10 +492,14 @@ function streak(){const t0=ymd(new Date());let n=0;const d=parse(t0);if(dayStat(
 const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function closeBox(){const e=$('cb'),t0=ymd(new Date()),s0=startK();if(!s0||sel<s0||sel>t0||!prof.kcalTarget){e.hidden=true;return}e.hidden=false;
   const d=days[sel],st=dayStat(sel);e.className='cb'+(d?.closed?' '+st:'');
-  e.innerHTML=d?.closed?`<span class="ci">${st==='ok'?FLAME:CHK}</span>`:`<span class="ci">${CHK}</span>`;
+  {const tt=TIERS[tierOf(runAt(sel))];e.style.background=d?.closed&&st==='ok'&&tt.bg?`linear-gradient(135deg,${tt.bg[0]},${tt.bg[1]} 55%,${tt.bg[2]})`:''}
+  e.innerHTML=d?.closed?`<span class="ci">${st==='ok'?flameSm(tierOf(runAt(sel))):CHK}</span>`:`<span class="ci">${CHK}</span>`;
   e.setAttribute('aria-label',d?.closed?`Đã chốt ngày, ${st==='ok'?'đạt':'không đạt'} mục tiêu. Chạm để xem hoặc mở lại`:'Chốt ngày để tính streak')}
+function celebrate(S,txt){const e=$('stk');if(e.hidden)return;e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.remove('boom');void e.offsetWidth;e.classList.add('boom');
+  const big=e.querySelector('.big');let h='';for(let i=0;i<14;i++){const a=i/14*2*Math.PI,r=46+Math.random()*24;h+=`<i class="burst" style="--bx:${(Math.cos(a)*r).toFixed(0)}px;--by:${(Math.sin(a)*r-20).toFixed(0)}px;animation-delay:${(Math.random()*.15).toFixed(2)}s"></i>`}
+  big.insertAdjacentHTML('beforeend',h);setTimeout(()=>{big.querySelectorAll('.burst').forEach(x=>x.remove());e.classList.remove('boom')},1900);toast(`Mốc ${S} ngày · ${txt}`)}
 $('cb').onclick=async()=>{const d=days[sel],t=tot(d),B=budget(t);
-  if(!d?.closed){const ok=await save(x=>{x.closed=true});if(ok){const r=dayStat(sel);toast((days[sel]?.meals||[]).some(m=>m.lost)?'Đã chốt · có bữa mất kiểm soát, ngày không đạt':r==='ok'?`Đạt mục tiêu · ${fmt(t.kin)}/${fmt(B)} kcal · chuỗi ${streak()} ngày`:t.n?`Đã chốt · vượt ${fmt(t.kin-B)} kcal so với ngân sách`:'Đã chốt · chưa ghi bữa ăn nào')}return}
+  if(!d?.closed){const ok=await save(x=>{x.closed=true});if(ok){const r=dayStat(sel);if(r==='ok'&&sel===ymd(new Date())){const S=streak(),ms=milestones();if(ms.has(S))setTimeout(()=>celebrate(S,ms.get(S)),500)}toast((days[sel]?.meals||[]).some(m=>m.lost)?'Đã chốt · có bữa mất kiểm soát, ngày không đạt':r==='ok'?`Đạt mục tiêu · ${fmt(t.kin)}/${fmt(B)} kcal · chuỗi ${streak()} ngày`:t.n?`Đã chốt · vượt ${fmt(t.kin-B)} kcal so với ngân sách`:'Đã chốt · chưa ghi bữa ăn nào')}return}
   const st=dayStat(sel);
   sheet(`<h2 id="shT">${st==='ok'?'Ngày đạt mục tiêu':'Ngày không đạt'}</h2><p class="src">${sel===ymd(new Date())?'Hôm nay':dm(sel)} · đã chốt</p>
    <div class="res"><div><b class="num">${fmt(t.kin)}</b><span>kcal đã ăn</span></div><div><b class="num">${fmt(B)}</b><span>kcal ngân sách</span></div></div>
@@ -499,8 +509,27 @@ $('cb').onclick=async()=>{const d=days[sel],t=tot(d),B=budget(t);
 // Nhãn tháng ở góc trái: theo ngày nằm giữa phần đang nhìn thấy của thanh chọn ngày.
 function monthLbl(){return;const sp=$('strip');let k=sel;if(sp.clientWidth){const r=sp.getBoundingClientRect(),cx=r.left+r.width/2;for(const b of sp.children){const q=b.getBoundingClientRect();if(q.left<=cx&&q.right>=cx){k=b.dataset.k;break}}}
   const d=parse(k),txt=`Tháng ${d.getMonth()+1}, ${d.getFullYear()}`;if($('dsub').textContent!==txt)$('dsub').textContent=txt}
-const BIGFLAME='<svg viewBox="0 0 56 56" overflow="visible"><g class="bwv" filter="url(#bwv)"><animateTransform attributeName="transform" type="translate" values="0 0;0 -420" dur="18.7s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 420" dur="18.7s" repeatCount="indefinite"/><path class="bp b1" fill="url(#bf2)" d="M41 9c2 3 1.2 5.8-1 7.2-.7-2-1.8-3.2-3.3-3.6 2.2-.6 3.7-1.8 4.3-3.6z"/><path class="bp b2" fill="url(#bf2)" d="M15 15c-1.4 2.2-.9 4.4.8 5.4.5-1.5 1.3-2.4 2.5-2.7-1.7-.5-2.8-1.4-3.3-2.7z"/><path class="bp bo" fill="url(#bf1)" d="M28 3c3 7-2 10-6 15C14 24 8 30 8 38c0 10.5 9 17 20 17s20-6.5 20-17c0-7-4-12-8-16 0 4-2 7-5 8 2-8-1-20-7-27z"/><path class="bp bm" fill="url(#bf2)" d="M28 14c2 5-1.5 7.5-4.5 11C19.5 29.5 15 33.5 15 40c0 8 6 14 13 14s13-5.5 13-13c0-5-2.5-9-5.5-12 0 3-1.5 5.3-3.6 5.8 1.3-6-.6-14-3.9-20.8z"/><path class="bp bc" fill="url(#bf3)" d="M28 55c-6 0-10-4.2-10-9.8 0-5 3.6-8.3 6.8-12 .9 3.2 2.8 5 5 5.2-.4-3.4.9-6.2 2.8-8 3.2 3.7 5.4 8.2 5.4 13.7 0 6.5-4 10.9-10 10.9z"/></g></g></svg>';
-const EMB=[[-14,0],[10,.7],[-4,1.4],[16,2.1],[-18,2.5]].map(([x,t],i)=>`<i class="em2" style="--x:${x}px;animation-delay:${(t*1.3333333333333333).toFixed(2)}s${i%2?';width:3px;height:3px':''}"></i>`).join('');
+// Cấp độ streak: mốc tính theo % số ngày của kế hoạch (5%, 10%, 25%, 50%); chưa có kế hoạch thì dùng 3, 7, 14, 30 ngày.
+const TIERS=[{n:'Tắt'},
+ {n:'Mồi lửa',o:['#d92a14','#ff6a1f','#ff9a3c'],m:['#ff7a1f','#ffc24a'],c:['#fffbe6','#ffe27a','#ffc93c'],bg:['#ffc58a','#ff9150','#f0703a'],sc:.78,em:0,wv:0},
+ {n:'Bùng cháy',o:['#d92a14','#ff6a1f','#ff9a3c'],m:['#ff7a1f','#ffc24a'],c:['#fffbe6','#ffe27a','#ffc93c'],bg:['#ffb347','#ff6a2b','#d9361b'],sc:.92,em:5,wv:1},
+ {n:'Rực lửa',o:['#b5170b','#f24a12','#ff8a2a'],m:['#ff6a14','#ffb93a'],c:['#ffffff','#fff0a0','#ffd23c'],bg:['#ff8a3d','#e8401c','#a81d10'],sc:1,em:9,wv:1},
+ {n:'Lửa vàng',o:['#c77a00','#ffb300','#ffd54a'],m:['#ffc21a','#fff08a'],c:['#ffffff','#fffbe0','#fff2a0'],bg:['#ffcf5a','#e8920a','#9c5a00'],sc:1,em:9,wv:1},
+ {n:'Lửa xanh',o:['#1d4ed8','#3b82f6','#60a5fa'],m:['#38bdf8','#a5f3fc'],c:['#ffffff','#e0f7ff','#b8ecff'],bg:['#4f7cff','#2b3fc7','#16206e'],sc:1.04,em:12,wv:1}];
+(()=>{const df=document.querySelector('svg defs');let h='';TIERS.forEach((t,i)=>{if(!t.o)return;
+  h+=`<linearGradient id="tO${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${t.o[0]}"/><stop offset=".6" stop-color="${t.o[1]}"/><stop offset="1" stop-color="${t.o[2]}"/></linearGradient><linearGradient id="tM${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${t.m[0]}"/><stop offset="1" stop-color="${t.m[1]}"/></linearGradient><radialGradient id="tC${i}" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="${t.c[0]}"/><stop offset=".55" stop-color="${t.c[1]}"/><stop offset="1" stop-color="${t.c[2]}"/></radialGradient>`});
+  df.insertAdjacentHTML('beforeend',h)})();
+function tierTh(){const P=planDays();if(!P)return [1,3,7,14,30];const th=[1,...[.05,.1,.25,.5].map(p=>Math.ceil(P*p))];for(let i=1;i<th.length;i++)th[i]=Math.max(th[i],th[i-1]+1);return th}
+const tierOf=n=>n<=0?0:tierTh().filter(x=>x<=n).length;
+function milestones(){const P=planDays(),th=tierTh(),m=new Map();th.slice(1).forEach((x,i)=>m.set(x,`lên cấp ${TIERS[i+2].n}`));if(P){m.set(Math.ceil(P*.75),m.get(Math.ceil(P*.75))||'75% kế hoạch');m.set(P,'hoàn thành kế hoạch')}return m}
+// Chuỗi ngày đạt liên tiếp tính đến ngày k (để tô màu lửa nhỏ theo cấp).
+function runAt(k){let n=0;const d=parse(k);while(dayStat(ymd(d))==='ok'){n++;d.setDate(d.getDate()-1)}return n}
+const FP={t1:'M41 9c2 3 1.2 5.8-1 7.2-.7-2-1.8-3.2-3.3-3.6 2.2-.6 3.7-1.8 4.3-3.6z',t2:'M15 15c-1.4 2.2-.9 4.4.8 5.4.5-1.5 1.3-2.4 2.5-2.7-1.7-.5-2.8-1.4-3.3-2.7z',o:'M28 3c3 7-2 10-6 15C14 24 8 30 8 38c0 10.5 9 17 20 17s20-6.5 20-17c0-7-4-12-8-16 0 4-2 7-5 8 2-8-1-20-7-27z',m:'M28 14c2 5-1.5 7.5-4.5 11C19.5 29.5 15 33.5 15 40c0 8 6 14 13 14s13-5.5 13-13c0-5-2.5-9-5.5-12 0 3-1.5 5.3-3.6 5.8 1.3-6-.6-14-3.9-20.8z',c:'M28 55c-6 0-10-4.2-10-9.8 0-5 3.6-8.3 6.8-12 .9 3.2 2.8 5 5 5.2-.4-3.4.9-6.2 2.8-8 3.2 3.7 5.4 8.2 5.4 13.7 0 6.5-4 10.9-10 10.9z'};
+function bigFlame(t){const T=TIERS[t]||TIERS[2],i=T.o?t:2;let g=`<path class="bp b1" fill="url(#tM${i})" d="${FP.t1}"/><path class="bp b2" fill="url(#tM${i})" d="${FP.t2}"/><path class="bp bo" fill="url(#tO${i})" d="${FP.o}"/><path class="bp bm" fill="url(#tM${i})" d="${FP.m}"/><path class="bp bc" fill="url(#tC${i})" d="${FP.c}"/>`;
+  if(T.wv)g=`<g class="bwv" filter="url(#bwv)"><animateTransform attributeName="transform" type="translate" values="0 0;0 -420" dur="18.7s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 420" dur="18.7s" repeatCount="indefinite"/>${g}</g></g>`;return `<svg class="bfl" viewBox="0 0 56 56" overflow="visible" style="transform:scale(${T.sc||1})">${g}</svg>`}
+const flameSm=t=>{const i=TIERS[t]?.o?t:2;return `<svg viewBox="0 0 56 56" overflow="visible"><path class="f3" fill="url(#tO${i})" d="M39.5 7.5c1.9 2.9 1.1 5.6-1 7-.6-2-1.7-3.2-3.2-3.6 2.1-.5 3.6-1.7 4.2-3.4z"/><path class="f1" fill="url(#tO${i})" d="M28 3c3 7-2 10-6 15C14 24 8 30 8 38c0 10.5 9 17 20 17s20-6.5 20-17c0-7-4-12-8-16 0 4-2 7-5 8 2-8-1-20-7-27z"/><path class="f2" fill="url(#tC${i})" d="M28 55c-6.5 0-11-4.5-11-10.5 0-5.5 4-9 7.5-13 1 3.5 3 5.5 5.5 5.7-.5-3.7 1-6.7 3-8.7 3.5 4 6 9 6 15 0 7-4.5 11.5-11 11.5z"/></svg>`};
+const EMX=[[-14,0],[10,.7],[-4,1.4],[16,2.1],[-18,2.5],[6,.35],[-10,1.05],[13,1.75],[-2,2.3],[18,.9],[-16,1.6],[3,2.7]];
+const embers=n=>EMX.slice(0,n).map(([x,t],i)=>`<i class="em2" style="--x:${x}px;animation-delay:${(t*4/3).toFixed(2)}s${i%2?';width:3px;height:3px':''}"></i>`).join('');
 function strip(){const d=parse(sel),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const t=ymd(new Date()),s0=startK();let h='',wOk=0,wBad=0,wOpen=0;
   const monK=ymd(mon),sunK=ymd(new Date(mon.getTime()+6*864e5));
   // Dải ngày cuộn ngang: từ tuần trước ngày bắt đầu (tối đa 120 ngày trước) đến 2 tuần sau hôm nay; luôn chứa ngày đang chọn.
@@ -508,7 +537,7 @@ function strip(){const d=parse(sel),mon=new Date(d);mon.setDate(d.getDate()-((d.
   const hi=new Date(Math.max(+parse(sel),+parse(t)+14*864e5));
   for(let x=new Date(lo);x<=hi;x.setDate(x.getDate()+1)){const k=ymd(x),st=dayStat(k);if(k>=monK&&k<=sunK){if(st==='ok')wOk++;if(st==='over')wBad++;if(st==='open')wOpen++}
     const lab=st==='ok'?', đạt mục tiêu':st==='over'?', không đạt':st==='open'?', chưa chốt':'';
-    h+=`<button class="dy${k===sel?' sel':''}${k===t?' tod':''}${s0&&k<s0?' pre':''}${st==='ok'?' ok':''}" data-k="${k}" aria-label="${WDL[x.getDay()]} ${dm(k)}${lab}">${x.getDate()===1&&k!==sel?`<span class="mo">Th${x.getMonth()+1}</span>`:''}<small>${WD[x.getDay()]}</small><b>${x.getDate()}</b>${k===sel?`<em class="mm">${pad(x.getMonth()+1)}/${String(x.getFullYear()).slice(2)}</em>`:`<i class="${st||''}"></i>`}${st==='ok'?`<span class="fl" style="--d:-${((x.getDate()*0.53)%3.4).toFixed(2)}s">${FLAME}</span>`:''}</button>`}
+    h+=`<button class="dy${k===sel?' sel':''}${k===t?' tod':''}${s0&&k<s0?' pre':''}${st==='ok'?' ok':''}" data-k="${k}" aria-label="${WDL[x.getDay()]} ${dm(k)}${lab}">${x.getDate()===1&&k!==sel?`<span class="mo">Th${x.getMonth()+1}</span>`:''}<small>${WD[x.getDay()]}</small><b>${x.getDate()}</b>${k===sel?`<em class="mm">${pad(x.getMonth()+1)}/${String(x.getFullYear()).slice(2)}</em>`:`<i class="${st||''}"></i>`}${st==='ok'?`<span class="fl" style="--d:-${((x.getDate()*0.53)%3.4).toFixed(2)}s">${flameSm(tierOf(runAt(k)))}</span>`:''}</button>`}
   const sp=$('strip'),sig=sel+'|'+ymd(lo),keep=sp.dataset.sel===sig;sp.innerHTML=h;sp.dataset.sel=sp.clientWidth?sig:'';const cur=sp.querySelector('.sel');if(cur&&!keep){const ctr=()=>{const c=sp.querySelector('.sel');if(!c)return;const r=sp.getBoundingClientRect(),q=c.getBoundingClientRect();sp.scrollLeft+=q.left-r.left-(r.width-q.width)/2};ctr();requestAnimationFrame(()=>{ctr();monthLbl()})}const sd=parse(sel),n=dayNo(sel),P=planDays();
   const dn=n?`Ngày ${n}${P?'/'+P:''}`:'';
   if(sel===t)$('ttl').innerHTML=`Hôm nay${dn?` <span class="dn">${dn}</span>`:''}`;
@@ -516,7 +545,11 @@ function strip(){const d=parse(sel),mon=new Date(d);mon.setDate(d.getDate()-((d.
   monthLbl();
   const S=streak(),e=$('stk'),wl=t>=monK&&t<=sunK?'Tuần này':`Tuần ${dm(monK)}–${dm(sunK)}`;
   e.hidden=!prof.kcalTarget||!s0;e.classList.toggle('zero',!S);
-  if(!e.dataset.built){e.innerHTML=`<span class="big">${BIGFLAME}${EMB}</span><div><div class="n num"><span id="stkN"></span><small>ngày liên tiếp</small></div></div><span class="go2" aria-hidden="true">›</span>`;e.dataset.built=1}
+  const tr=tierOf(S),T=TIERS[tr],th=tierTh(),PP=planDays();
+  if(e.dataset.tier!==String(tr)){e.innerHTML=`<span class="big"><svg class="sring" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" class="rt"/><circle cx="48" cy="48" r="44" class="rp" id="stkR"/></svg>${bigFlame(tr)}${embers(T.em||0)}</span><div><div class="n num"><span id="stkN"></span><small>ngày liên tiếp</small></div><span class="sbd" id="stkB"></span></div><span class="go2" aria-hidden="true">›</span>`;e.dataset.tier=tr}
+  e.style.background=T.bg?`radial-gradient(120% 140% at 0% 0%,${T.bg[0]} 0%,${T.bg[1]} 45%,${T.bg[2]} 100%)`:'';e.classList.toggle('t1',tr===1);
+  {const lo=tr?th[tr-1]:0,hi=tr<th.length?th[tr]:(PP||lo),C=2*Math.PI*44,pr=tr===0?0:hi>lo?Math.min(1,(S-lo+1)/(hi-lo+1)):1;const r=$('stkR');r.setAttribute('stroke-dasharray',C.toFixed(1));r.setAttribute('stroke-dashoffset',(C*(1-pr)).toFixed(1));$('stkR').parentNode.style.display=tr?'':'none'}
+  $('stkB').textContent=tr>=3&&PP?`${Math.min(100,Math.floor(S/PP*100))}% kế hoạch`:'';$('stkB').hidden=!$('stkB').textContent;
   $('stkN').textContent=S;{const sv=e.querySelector('.big svg');const still=!S||matchMedia('(prefers-reduced-motion: reduce)').matches;try{still?sv.pauseAnimations():sv.unpauseAnimations()}catch(_){}}e.setAttribute('role','button');e.setAttribute('aria-label',`Chuỗi ${S} ngày. Mở trang Tiến độ`);
   closeBox()}
 
