@@ -142,6 +142,8 @@ header[hidden]{display:none}
 .side span{font-size:12px;color:#b9cfc3;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .side span i{width:8px;height:8px;border-radius:50%}
 .side small{display:block;white-space:nowrap;font-size:12px;color:#b9cfc3;margin:-1px 0 2px}
+.side .si{width:26px;height:26px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 4px}
+.side.eat .si{stroke:var(--lime)}.side.exs .si{stroke:#ffa27f}.side.eat.over .si{stroke:#ff6b6b}
 .side.eat b{color:var(--lime)}.side.eat span i{background:var(--lime)}
 .side.exs b{color:#ffa27f}.side.exs span i{background:#ffa27f}
 .side.eat.over b{color:#ff6b6b}.side.eat.over span i{background:#ff6b6b}
@@ -169,10 +171,10 @@ header[hidden]{display:none}
 </style>
 <section class="hero" aria-label="Ngân sách calo trong ngày">
   <div class="hrow">
-    <div class="side eat"><b class="num" id="hEat">0</b><small id="hEatT"></small><span><i></i>Đã ăn</span></div>
+    <div class="side eat" aria-label="Đã ăn"><svg class="si" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1 1-1.5 1-2.5M12 7c0-1 1-1.5 1-2.5M16 7c0-1 1-1.5 1-2.5"/></svg><b class="num" id="hEat">0</b><small id="hEatT"></small></div>
     <div class="ring"><svg viewBox="0 0 200 200"><circle class="bgc" cx="100" cy="100" r="86"/><circle class="fg" id="rFg" cx="100" cy="100" r="86"/><circle class="exb" cx="100" cy="100" r="68"/><circle class="ex" id="rEx" cx="100" cy="100" r="68"/></svg>
       <div class="rc"><b class="num" id="hLeft">–</b><span id="hLeftL">kcal còn lại</span></div></div>
-    <div class="side exs"><b class="num" id="hEx">0</b><small id="hExT"></small><span><i></i>Tập luyện</span></div>
+    <div class="side exs" aria-label="Tập luyện"><svg class="si" viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M7 21l3-6 3 2v5M5 11l3-3h5l2 4 3 1M10 15l2-6"/></svg><b class="num" id="hEx">0</b><small id="hExT"></small></div>
   </div>
 </section>
 
