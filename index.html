@@ -200,8 +200,8 @@ header[hidden]{display:none}
 .stk.zero .big svg.bfl{filter:grayscale(1) opacity(.35)}.stk.zero .spk{display:none}
 .stk .big img.bfl{width:100%;height:100%;object-fit:contain;transform:translateY(-8%);position:relative;filter:drop-shadow(0 0 5px var(--gl));pointer-events:none}
 .stk.zero .big img.bfl{filter:grayscale(1) opacity(.4)}
-.dy .fl{filter:none}.dy .fl img.fsm{position:absolute;width:52px;height:52px;left:-7px;top:-9px;max-width:none;transform:scale(var(--s,1));transform-origin:50% 90%;filter:drop-shadow(0 2px 4px rgba(255,98,30,.3));pointer-events:none}
-.cb .ci img.fsm{width:44px;height:44px;max-width:none;margin-top:-8px;transform:scale(calc(.55 + var(--s,1)*.45));transform-origin:50% 90%;pointer-events:none}
+.dy .fl{filter:none}.dy .fl img.fsm{position:absolute;left:50%;top:50%;height:calc(34px*var(--s,1));width:auto;max-width:none;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 4px rgba(255,98,30,.3));pointer-events:none}
+.cb .ci img.fsm{height:calc(16px + 8px*var(--s,1));width:auto;max-width:none;pointer-events:none}
 /* Trang chính vừa một màn hình: khoảng cách và vòng tròn co giãn theo chiều cao màn hình */
 :root{--g:clamp(8px,calc(4dvh - 18px),20px)}
 .app{padding-bottom:calc(var(--g) + env(safe-area-inset-bottom,0px))}
