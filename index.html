@@ -45,7 +45,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--food);outline-o
 <div class="app">
 
 <style>
-.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;height:48px}
+.bar h1{line-height:34px!important;height:34px}
 .hb{display:flex;align-items:center;gap:8px;flex:none}
 .meb{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 0 var(--line),0 4px 14px -8px rgba(15,61,46,.35)}
 .meb svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round}
@@ -68,7 +69,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--food);outline-o
 .cb.ok{background:linear-gradient(135deg,#ffb347,#ff6a2b 55%,#e2401f);color:#fff;box-shadow:0 6px 16px -6px rgba(226,64,31,.6)}
 .cb.ok .ci{background:rgba(255,255,255,.95)}.cb.ok .ci svg{width:20px;height:22px;stroke:none}
 .cb.over{background:var(--soft);color:var(--mut);box-shadow:none}.cb.over .ci{background:var(--coral)}
-.cb[hidden]{display:none}
+.cb[hidden]{display:inline-flex;visibility:hidden}
 .cb{width:46px;height:46px;padding:0;justify-content:center;border-radius:50%}.cb .ci{width:34px;height:34px}
 header[hidden]{display:none}
 .dy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:16px;min-height:62px}
