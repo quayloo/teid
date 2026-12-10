@@ -207,11 +207,6 @@ header[hidden]{display:none}
 .wlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
 .btn2{min-height:36px;padding:0 14px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:600}
 </style>
-<section class="card"><div class="ch"><h2>Cân nặng</h2><button class="btn2" id="addKg">Ghi cân</button></div>
-  <div class="wcard"><div class="wbig"><b class="num" id="wNow">–</b><span id="wDate">kg</span></div>
-  <div><div class="wtrack"><div id="wBar"></div></div><div class="wlab"><span id="wStart"></span><span id="wGoalL"></span></div></div></div>
-  <p class="tip" id="wTip"></p>
-</section>
 </main>
 
 <main id="v-lib" hidden>
@@ -278,6 +273,11 @@ svg text{font:12px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
 .plan span{color:var(--mut)}
 .plan b{font-weight:700;text-align:right}
 </style>
+<section class="card"><div class="ch"><h2>Cân nặng</h2><button class="btn2" id="addKg">Ghi cân</button></div>
+  <div class="wcard"><div class="wbig"><b class="num" id="wNow">–</b><span id="wDate">kg</span></div>
+  <div><div class="wtrack"><div id="wBar"></div></div><div class="wlab"><span id="wStart"></span><span id="wGoalL"></span></div></div></div>
+  <p class="tip" id="wTip"></p>
+</section>
 <section class="card"><div class="ch"><h2 id="jT">Hành trình</h2><span id="pPace"></span></div><div class="kp" id="kp"></div></section>
 <section class="card"><div class="ch"><h2>Cân nặng</h2><span>kg</span></div><div class="fig"><svg id="c2" role="img" aria-label="Biểu đồ cân nặng"></svg></div>
   <div class="lg"><span><i style="background:var(--ink)"></i>Đã cân</span><span><i style="background:var(--food)"></i>Lộ trình mục tiêu</span></div></section>
@@ -470,11 +470,13 @@ function today(){const d=days[sel],t=tot(d),B=budget(t),left=B-t.kin,C=2*Math.PI
   const w=d?.workouts||[];$('wSum').textContent=t.out?`−${fmt(t.out)} kcal`:'';
   $('wks').innerHTML=w.length?w.map((x,i)=>`<div class="meal" style="grid-template-columns:52px minmax(0,1fr) auto 32px"><div class="ic" style="background:#ffe6de;color:#c8482a"><svg viewBox="0 0 24 24">${WIC}</svg></div><div class="mt"><h3>${esc(x.name)}</h3><p>${esc(x.detail||'')}${x.minutes?` · ${fmt(x.minutes)} phút`:''}</p></div><div class="mk"><b class="num" style="color:var(--coral)">${fmt(x.kcalNet)}</b><small>kcal đốt thêm</small></div><button class="x" data-del="w:${i}" aria-label="Xoá bài tập">✕</button></div>`).join('')
     :`<p class="tip" style="margin:0">Chưa có buổi tập trong ngày.</p>`;
-  const lw=lastW(sel),s0=+prof.startWeight||0,g=+prof.goalWeight||0;
-  $('wNow').textContent=lw?fmt(lw.v,1):'–';$('wDate').textContent=lw?(lw.k===sel?'kg · cân hôm nay':'kg · lần cân '+dm(lw.k)):'kg';
+}
+// Thẻ cân nặng (trang Tiến độ): luôn hiện lần cân mới nhất.
+function wCard(){const t0=ymd(new Date()),lw=lastW(t0),s0=+prof.startWeight||0,g=+prof.goalWeight||0;
+  $('wNow').textContent=lw?fmt(lw.v,1):'–';$('wDate').textContent=lw?(lw.k===t0?'kg · cân hôm nay':'kg · lần cân '+dm(lw.k)):'kg';
   $('wBar').style.width=lw&&s0&&g?Math.max(0,Math.min(100,(s0-lw.v)/(s0-g)*100))+'%':'0';
   $('wStart').textContent=s0?`Bắt đầu ${fmt(s0,1)} kg`:'';$('wGoalL').textContent=g?`Mục tiêu ${fmt(g,1)} kg`:'';
-  $('wTip').textContent=lw&&g?`Còn ${fmt(Math.max(0,lw.v-g),1)} kg. Cân buổi sáng, trước khi ăn, để so sánh chính xác.`:''}
+  $('wTip').textContent=lw&&g?`Còn ${fmt(Math.max(0,lw.v-g),1)} kg. Cân 1–2 lần/tuần, buổi sáng, trước khi ăn, để so sánh chính xác.`:''}
 
 const isDish=x=>x.portion||x.group==='Món Việt';
 const libSrc=()=>libMode==='e'?exs:libKind==='d'?[...vD,...foods.filter(isDish)]:libKind==='f'?[...vF,...foods.filter(x=>!isDish(x))]:[...vD,...foods.filter(isDish),...vF,...foods.filter(x=>!isDish(x))];
@@ -626,13 +628,14 @@ function openManual(){const q=$('q').value.trim();
     else{d.kcal100=k;for(const [a,b] of [['p100','fPr'],['f100','fF'],['c100','fC'],['fib100','fX']]){const v=num(b);if(v!=null)d[a]=v}}
     try{store.foods=[...(store.foods||[]),d];persist();loadFoods();closeSheet();toast('Đã lưu '+name+' vào thư viện');libGroup='';$('q').value=name;setTimeout(lib,300)}catch(e){toast('Lỗi khi lưu: '+(e?.message||e));$('go').disabled=false}}}
 
-function openKg(){const lw=lastW(sel);
-  sheet(`<h2 id="shT">Ghi cân nặng</h2><p class="src">Ngày ${dm(sel)} · nên cân buổi sáng, trước khi ăn</p>
+function openKg(){const t0=ymd(new Date()),lw=lastW(t0);
+  sheet(`<h2 id="shT">Ghi cân nặng</h2><p class="src">Không cần cân hằng ngày: 1–2 lần/tuần, buổi sáng, trước khi ăn.</p>
   <p class="lbl">Cân nặng (kg)</p><div class="qty"><button id="qm" aria-label="Giảm">−</button><input id="qv" type="number" inputmode="decimal" step="0.1" value="${lw?lw.v:''}"><button id="qp" aria-label="Tăng">+</button></div>
+  <div class="fm" style="margin-top:12px"><label class="w">Ngày cân<input id="kgD" type="date" value="${t0}" max="${t0}"></label></div>
   <button class="go" id="go">Lưu</button>`);
   const qv=$('qv');$('qm').onclick=()=>qv.value=Math.round(((+qv.value||0)-0.1)*10)/10;$('qp').onclick=()=>qv.value=Math.round(((+qv.value||0)+0.1)*10)/10;
-  $('go').onclick=async()=>{const v=Math.round((+qv.value||0)*10)/10;if(v<30||v>250){toast('Số cân chưa hợp lệ');return}$('go').disabled=true;
-    if(await save(d=>{d.weight=v})){closeSheet();toast(`Đã lưu ${fmt(v,1)} kg`)}else $('go').disabled=false}}
+  $('go').onclick=()=>{const v=Math.round((+qv.value||0)*10)/10,k=$('kgD').value||t0;if(v<30||v>250){toast('Số cân chưa hợp lệ');return}if(k>t0){toast('Ngày cân chưa hợp lệ');return}
+    try{const cur=days[k]?{...days[k]}:{date:k,meals:[],workouts:[]};cur.weight=v;days={...days,[k]:cur};store.days=days;persist();prof=compProf(store.profile||{});render();closeSheet();toast(`Đã lưu ${fmt(v,1)} kg · ${dm(k)}`)}catch(e){toast('Lỗi khi lưu: '+(e?.message||e))}}}
 
 async function save(mut){try{const cur=days[sel]?JSON.parse(JSON.stringify(days[sel])):{};cur.date=sel;cur.meals=cur.meals||[];cur.workouts=cur.workouts||[];mut(cur);
   days={...days,[sel]:cur};store.days=days;persist();prof=compProf(store.profile||{});render();return true}catch(e){toast('Lỗi khi lưu: '+(e?.message||e));return false}}
@@ -677,8 +680,8 @@ function leaveSub(){if(subFromHome){subFromHome=false;history.back()}else locati
 function route(){const h=location.hash;const v=h==='#thu-vien'?'l':(h==='#tien-do'||h==='#ho-so'||h==='#ca-nhan')?'p':'t';if(v==='t')subFromHome=false;
   $('v-today').hidden=v!=='t';$('v-lib').hidden=v!=='l';$('v-prog').hidden=v!=='p';if(v!=='p')meOpen=false;$('v-me').hidden=v!=='p'||!(meOpen||h==='#ho-so');
   document.querySelector('header').hidden=v!=='t';$('ptop').hidden=v!=='p';
-  strip();if(v==='l')lib();if(v==='p'){prog();meShow(meOpen||h==='#ho-so')}if(h==='#ho-so')setTimeout(()=>$('v-me').scrollIntoView({block:'start'}),50);else scrollTo(0,0)}
-function render(){strip();today();if(!$('v-prog').hidden){prog();if(meOpen)meSum()}if(location.hash==='#thu-vien')lib()}
+  strip();if(v==='l')lib();if(v==='p'){prog();wCard();meShow(meOpen||h==='#ho-so')}if(h==='#ho-so')setTimeout(()=>$('v-me').scrollIntoView({block:'start'}),50);else scrollTo(0,0)}
+function render(){strip();today();if(!$('v-prog').hidden){prog();wCard();if(meOpen)meSum()}if(location.hash==='#thu-vien')lib()}
 
 $('strip').onclick=e=>{const b=e.target.closest('[data-k]');if(b){sel=b.dataset.k;render()}};
 $('meals').onclick=e=>{const x=e.target.closest('[data-del]');if(x){e.stopPropagation();if(x.classList.contains('arm'))del(x.dataset.del);else{x.classList.add('arm');x.textContent='Xoá?';setTimeout(()=>{x.classList.remove('arm');x.textContent='✕'},3000)}return}
