@@ -57,7 +57,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--food);outline-o
 .bar>div:first-child{min-width:0}.bar p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar h1{white-space:nowrap;font-size:clamp(21px,6.4vw,26px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .bar p{font-size:14px;font-weight:700;color:var(--mut);margin-top:3px}
-.mlbl{font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 -8px 2px}
 .strip{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/7);gap:6px;margin-top:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .strip::-webkit-scrollbar{display:none}
 .dy{scroll-snap-align:start}
@@ -80,6 +79,8 @@ header[hidden]{display:none}
 .dy i.over::after,.dy i.open::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--coral)}
 .dy i.open::after{background:none;border:1.5px solid var(--mut);width:5px;height:5px}
 .dy.pre{opacity:.35}
+.dy .mm{font-style:normal;font-size:10px;font-weight:600;line-height:8px;color:#cfe0d6;letter-spacing:.02em}
+.dy.ok .mm{position:absolute;bottom:3px;left:0;right:0;text-align:center;z-index:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .dy.ok b,.dy.ok i{visibility:hidden}
 .dy .fl{position:absolute;left:50%;top:22px;width:38px;height:38px;transform:translateX(-50%);filter:drop-shadow(0 3px 6px rgba(255,98,30,.35));}
 .f1,.f2,.f3{transform-box:fill-box;transform-origin:50% 100%}
@@ -120,7 +121,6 @@ header[hidden]{display:none}
 <header>
   <div class="bar"><div><h1 id="ttl">Hôm nay</h1></div>
   <div class="hb"><button class="cb" id="cb" hidden></button></div></div>
-  <p class="mlbl" id="dsub"></p>
   <div class="strip" id="strip"></div>
   <div class="stk" id="stk" hidden></div>
 </header>
@@ -465,7 +465,7 @@ $('cb').onclick=async()=>{const d=days[sel],t=tot(d),B=budget(t);
    <button class="go" id="go" style="background:var(--soft);color:var(--ink)">Mở lại ngày</button>`);
   $('go').onclick=async()=>{const ok=await save(x=>{delete x.closed});if(ok){closeSheet();toast('Đã mở lại ngày')}}};
 // Nhãn tháng ở góc trái: theo ngày nằm giữa phần đang nhìn thấy của thanh chọn ngày.
-function monthLbl(){const sp=$('strip');let k=sel;if(sp.clientWidth){const r=sp.getBoundingClientRect(),cx=r.left+r.width/2;for(const b of sp.children){const q=b.getBoundingClientRect();if(q.left<=cx&&q.right>=cx){k=b.dataset.k;break}}}
+function monthLbl(){return;const sp=$('strip');let k=sel;if(sp.clientWidth){const r=sp.getBoundingClientRect(),cx=r.left+r.width/2;for(const b of sp.children){const q=b.getBoundingClientRect();if(q.left<=cx&&q.right>=cx){k=b.dataset.k;break}}}
   const d=parse(k),txt=`Tháng ${d.getMonth()+1}, ${d.getFullYear()}`;if($('dsub').textContent!==txt)$('dsub').textContent=txt}
 function strip(){const d=parse(sel),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const t=ymd(new Date()),s0=startK();let h='',wOk=0,wBad=0,wOpen=0;
   const monK=ymd(mon),sunK=ymd(new Date(mon.getTime()+6*864e5));
@@ -474,7 +474,7 @@ function strip(){const d=parse(sel),mon=new Date(d);mon.setDate(d.getDate()-((d.
   const hi=new Date(Math.max(+parse(sel),+parse(t)+14*864e5));
   for(let x=new Date(lo);x<=hi;x.setDate(x.getDate()+1)){const k=ymd(x),st=dayStat(k);if(k>=monK&&k<=sunK){if(st==='ok')wOk++;if(st==='over')wBad++;if(st==='open')wOpen++}
     const lab=st==='ok'?', đạt mục tiêu':st==='over'?', không đạt':st==='open'?', chưa chốt':'';
-    h+=`<button class="dy${k===sel?' sel':''}${k===t?' tod':''}${s0&&k<s0?' pre':''}${st==='ok'?' ok':''}" data-k="${k}" aria-label="${WDL[x.getDay()]} ${dm(k)}${lab}"><small>${WD[x.getDay()]}</small><b>${x.getDate()}</b><i class="${st||''}"></i>${st==='ok'?`<span class="fl" style="--d:-${((x.getDate()*0.53)%3.4).toFixed(2)}s">${FLAME}</span>`:''}</button>`}
+    h+=`<button class="dy${k===sel?' sel':''}${k===t?' tod':''}${s0&&k<s0?' pre':''}${st==='ok'?' ok':''}" data-k="${k}" aria-label="${WDL[x.getDay()]} ${dm(k)}${lab}">${x.getDate()===1&&k!==sel?`<span class="mo">Th${x.getMonth()+1}</span>`:''}<small>${WD[x.getDay()]}</small><b>${x.getDate()}</b>${k===sel?`<em class="mm">${pad(x.getMonth()+1)}/${String(x.getFullYear()).slice(2)}</em>`:`<i class="${st||''}"></i>`}${st==='ok'?`<span class="fl" style="--d:-${((x.getDate()*0.53)%3.4).toFixed(2)}s">${FLAME}</span>`:''}</button>`}
   const sp=$('strip'),sig=sel+'|'+ymd(lo),keep=sp.dataset.sel===sig;sp.innerHTML=h;sp.dataset.sel=sp.clientWidth?sig:'';const cur=sp.querySelector('.sel');if(cur&&!keep){const ctr=()=>{const c=sp.querySelector('.sel');if(!c)return;const r=sp.getBoundingClientRect(),q=c.getBoundingClientRect();sp.scrollLeft+=q.left-r.left-(r.width-q.width)/2};ctr();requestAnimationFrame(()=>{ctr();monthLbl()})}const sd=parse(sel),n=dayNo(sel),P=planDays();
   const dn=n?`Ngày ${n}${P?'/'+P:''}`:'';
   if(sel===t)$('ttl').innerHTML=`Hôm nay${dn?` <span class="dn">${dn}</span>`:''}`;
