@@ -189,17 +189,18 @@ header[hidden]{display:none}
 .pb div{height:100%;border-radius:3px;width:0;transition:width .8s}
 </style>
 <style>
-/* Gọn trang chính: vừa một màn hình khi các mục đang thu gọn */
-.app{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-header{padding-bottom:6px}.bar{height:44px}.strip{margin-top:6px}
-#v-today .stk{margin-top:6px;padding:10px 14px;gap:12px}
-#v-today .stk .big{width:66px;height:66px}#v-today .stk .big svg{width:50px;height:50px}
-#v-today .stk .n{font-size:34px}#v-today .smsg{margin-top:2px}
-#v-today .hero{margin-top:10px;padding:12px 16px}
-#v-today .ring{width:clamp(136px,calc(100dvh - 520px),min(44vw,180px));container-type:inline-size}
-#v-today .rc b{font-size:min(40px,21cqw)}#v-today .rc span{font-size:min(12px,7.5cqw)}
-#v-today .mrow{margin-top:10px}#v-today .mc{padding:10px 12px}#v-today .pb{margin-top:6px}
-#v-today .card.dd{margin-top:10px;padding:14px 18px}
+/* Trang chính vừa một màn hình: khoảng cách và vòng tròn co giãn theo chiều cao màn hình */
+:root{--g:clamp(8px,calc(4dvh - 18px),20px)}
+.app{padding-bottom:calc(var(--g) + env(safe-area-inset-bottom,0px))}
+header{padding-bottom:calc(var(--g)*.5)}.bar{height:clamp(44px,5.6dvh,48px)}.strip{margin-top:calc(var(--g)*.6)}
+#v-today .stk{margin-top:calc(var(--g)*.6);padding:clamp(10px,1.6dvh,14px) 16px;gap:clamp(12px,1.6dvh,14px)}
+#v-today .stk .big{width:clamp(66px,9.6dvh,84px);height:clamp(66px,9.6dvh,84px)}#v-today .stk .big svg{width:76%;height:76%}
+#v-today .stk .n{font-size:clamp(34px,4.8dvh,42px)}
+#v-today .hero{margin-top:var(--g);padding:clamp(12px,calc(5dvh - 20px),26px) 18px}
+#v-today .ring{width:clamp(128px,calc(100dvh - 600px),min(max(48vw,calc(100vw - 196px)),220px));container-type:inline-size}
+#v-today .rc b{font-size:min(44px,21cqw)}#v-today .rc span{font-size:min(13px,7.5cqw)}
+#v-today .mrow{margin-top:var(--g)}#v-today .mc{padding:clamp(10px,1.5dvh,14px) 12px}#v-today .pb{margin-top:clamp(6px,1dvh,8px)}
+#v-today .card.dd{margin-top:var(--g);padding:clamp(14px,2.2dvh,18px) 18px}
 </style>
 <section class="hero" aria-label="Ngân sách calo trong ngày">
   <div class="hrow">
