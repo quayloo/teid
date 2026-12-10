@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--food);outline-o
 .cb.ok .ci{background:rgba(255,255,255,.95)}.cb.ok .ci svg{width:20px;height:22px;stroke:none}
 .cb.over{background:var(--soft);color:var(--mut);box-shadow:none}.cb.over .ci{background:var(--coral)}
 .cb[hidden]{display:none}
-@media (max-width:374px){.cb.ok .cbt,.cb.over .cbt{display:none}.cb.ok,.cb.over{padding:0 6px}}
+.cb{width:46px;height:46px;padding:0;justify-content:center;border-radius:50%}.cb .ci{width:34px;height:34px}
 header[hidden]{display:none}
 .dy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:16px;min-height:62px}
 .dy small{font-size:12px;color:var(--mut);font-weight:500}
@@ -160,11 +160,9 @@ header[hidden]{display:none}
       <div class="rc"><b class="num" id="hLeft">–</b><span id="hLeftL">kcal còn lại</span></div></div>
     <div class="side"><b class="num" id="hEx">0</b><span>Tập luyện</span></div>
   </div>
-  <div class="eq"><div><b class="num" id="eGoal">–</b>Mục tiêu</div><em>−</em><div><b class="num" id="eEat">0</b>Đã ăn</div><em>+</em><div><b class="num" id="eEx">0</b>Tập (50%)</div><em>=</em><div><b class="num" id="eLeft">–</b>Còn lại</div></div>
 </section>
 
 <section class="card" style="padding:14px">
-  <p class="tip" style="margin:0 0 10px" id="mNote"></p>
   <div class="macros">
     <div class="mc"><small>Đạm</small><b class="num" id="mP">0</b><div class="pb"><div id="pP" style="background:var(--indigo)"></div></div></div>
     <div class="mc"><small>Béo (lipid)</small><b class="num" id="mF">0</b><div class="pb"><div id="pF" style="background:#e0a100"></div></div></div>
@@ -421,7 +419,7 @@ function streak(){const t0=ymd(new Date());let n=0;const d=parse(t0);if(dayStat(
 const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function closeBox(){const e=$('cb'),t0=ymd(new Date()),s0=startK();if(!s0||sel<s0||sel>t0||!prof.kcalTarget){e.hidden=true;return}e.hidden=false;
   const d=days[sel],st=dayStat(sel);e.className='cb'+(d?.closed?' '+st:'');
-  e.innerHTML=d?.closed?`<span class="ci">${st==='ok'?FLAME:CHK}</span><span class="cbt">Đã chốt</span>`:`<span class="ci">${CHK}</span><span class="cbt">Chốt</span>`;
+  e.innerHTML=d?.closed?`<span class="ci">${st==='ok'?FLAME:CHK}</span>`:`<span class="ci">${CHK}</span>`;
   e.setAttribute('aria-label',d?.closed?`Đã chốt ngày, ${st==='ok'?'đạt':'không đạt'} mục tiêu. Chạm để xem hoặc mở lại`:'Chốt ngày để tính streak')}
 $('cb').onclick=async()=>{const d=days[sel],t=tot(d),B=budget(t);
   if(!d?.closed){const ok=await save(x=>{x.closed=true});if(ok){const r=dayStat(sel);toast(r==='ok'?`Đạt mục tiêu · ${fmt(t.kin)}/${fmt(B)} kcal · chuỗi ${streak()} ngày`:t.n?`Đã chốt · vượt ${fmt(t.kin-B)} kcal so với ngân sách`:'Đã chốt · chưa ghi bữa ăn nào')}return}
@@ -446,7 +444,7 @@ function strip(){const d=parse(sel),mon=new Date(d);mon.setDate(d.getDate()-((d.
   $('dsub').textContent=`${WDL[sd.getDay()]}, ${pad(sd.getDate())}/${pad(sd.getMonth()+1)}/${sd.getFullYear()}`;
   const S=streak(),e=$('stk'),wl=t>=monK&&t<=sunK?'Tuần này':`Tuần ${dm(monK)}–${dm(sunK)}`;
   e.hidden=!prof.kcalTarget||!s0;e.classList.toggle('zero',!S);
-  e.innerHTML=`<span class="big">${FLAME}</span><span class="em"></span><span class="em"></span><span class="em"></span><div><div class="n num">${S}<small>ngày liên tiếp</small></div><p>${S?'Giữ chuỗi: ghi đủ bữa, chốt ngày khi xong.':'Chốt ngày đạt mục tiêu để bắt đầu chuỗi.'}<br>${wl}: ${wOk} đạt · ${wBad} không đạt${wOpen?` · ${wOpen} chưa chốt`:''}</p></div><span class="go2" aria-hidden="true">›</span>`;e.setAttribute('role','button');e.setAttribute('aria-label',`Chuỗi ${S} ngày. Mở trang Tiến độ`);
+  e.innerHTML=`<span class="big">${FLAME}</span><span class="em"></span><span class="em"></span><span class="em"></span><div><div class="n num">${S}<small>ngày liên tiếp</small></div></div><span class="go2" aria-hidden="true">›</span>`;e.setAttribute('role','button');e.setAttribute('aria-label',`Chuỗi ${S} ngày. Mở trang Tiến độ`);
   closeBox()}
 
 function today(){const d=days[sel],t=tot(d),B=budget(t),left=B-t.kin,C=2*Math.PI*86,C2=2*Math.PI*70;
@@ -454,12 +452,12 @@ function today(){const d=days[sel],t=tot(d),B=budget(t),left=B-t.kin,C=2*Math.PI
   $('hLeft').textContent=B?fmt(Math.abs(left)):'–';$('hLeftL').textContent=!B?'chưa đặt mục tiêu':left>=0?'kcal còn lại':'kcal vượt mức';
   const fg=$('rFg');fg.style.strokeDasharray=C;fg.style.strokeDashoffset=C*(1-Math.min(1,B?t.kin/B:0));fg.style.stroke=left<0?'#ff9a7a':'var(--lime)';
   const ex=$('rEx');ex.style.strokeDasharray=C2;ex.style.strokeDashoffset=C2*(1-Math.min(1,t.out/600));ex.style.opacity=t.out?1:0;
-  $('eGoal').textContent=prof.kcalTarget?fmt(prof.kcalTarget):'–';$('eEat').textContent=fmt(t.kin);$('eEx').textContent=fmt(Math.round(t.out*eatBack()));$('eLeft').textContent=B?fmt(left):'–';
+  
   const pT=+prof.proteinTarget||120;$('mP').innerHTML=`${fmt(t.pro)} <span>/ ${fmt(pT)} g</span>`;$('pP').style.width=Math.min(100,t.pro/pT*100)+'%';
   const E=4*t.pro+9*t.fat+4*t.carb||1,pc=v=>t.kin?` <span>· ${fmt(v/E*100)}%</span>`:'';
   $('mF').innerHTML=prof.fatTarget?`${fmt(t.fat)} <span>/ ${fmt(prof.fatTarget)} g</span>`:`${fmt(t.fat)} <span>g</span>${pc(9*t.fat)}`;if(prof.fatTarget)$('pF').style.width=Math.min(100,t.fat/prof.fatTarget*100)+'%';else $('pF').style.width=Math.min(100,9*t.fat/E*100)+'%';
   $('mC').innerHTML=prof.carbTarget?`${fmt(t.carb)} <span>/ ${fmt(prof.carbTarget)} g</span>`:`${fmt(t.carb)} <span>g</span>${pc(4*t.carb)}`;if(prof.carbTarget)$('pC').style.width=Math.min(100,t.carb/prof.carbTarget*100)+'%';else $('pC').style.width=Math.min(100,4*t.carb/E*100)+'%';
-  $('mNote').textContent=t.kin?`${t.n} bữa · ${fmt(t.min)} phút tập · % là tỷ lệ năng lượng từ mỗi chất`:'Chưa có bữa ăn trong ngày';
+  
   const meals=d?.meals||[];$('mSum').textContent=t.kin?`${fmt(t.kin)} kcal`:'';
   $('meals').innerHTML=SLOTS.map(s=>{const list=meals.map((m,i)=>({m,i})).filter(o=>(SLOTS.includes(o.m.slot)?o.m.slot:'Phụ')===s);const [bg,fc,path]=ICON[s];
     const ic=`<div class="ic" style="background:${bg};color:${fc}"><svg viewBox="0 0 24 24">${path}</svg></div>`;
