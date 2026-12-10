@@ -316,21 +316,18 @@ svg text{font:12px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
 .kp span{font-size:12px;color:var(--mut)}
 .lg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
 .lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.dbt{grid-template-columns:repeat(3,minmax(0,1fr))!important}.dbt button{font-size:13px!important;padding:6px!important;min-height:52px!important}
+.dbt{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dbt button{font-size:13px!important;padding:6px!important;min-height:52px!important}
 .plan div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .plan div:first-child{border-top:0}
 .plan span{color:var(--mut)}
 .plan b{font-weight:700;text-align:right}
 </style>
-<section class="card"><div class="ch"><h2>Cân nặng</h2><button class="btn2" id="addKg">Ghi cân</button></div>
-  <div class="wcard"><div class="wbig"><b class="num" id="wNow">–</b><span id="wDate">kg</span></div>
-  <div><div class="wtrack"><div id="wBar"></div></div><div class="wlab"><span id="wStart"></span><span id="wGoalL"></span></div></div></div>
-  <p class="tip" id="wTip" hidden></p>
-  <div class="fig" style="margin-top:14px;height:240px"><svg id="c2" role="img" aria-label="Biểu đồ cân nặng và calo thâm hụt theo ngày"></svg></div>
+<section class="card"><div class="ch"><h2>Cân nặng &amp; calo</h2></div>
+  <div class="fig" style="margin-top:4px;height:240px"><svg id="c2" role="img" aria-label="Biểu đồ cân nặng và calo thâm hụt theo ngày"></svg></div>
   <div class="lg"><span><i style="background:var(--ink);height:3px"></i>Cân nặng</span><span><i style="background:var(--mut);height:2px"></i>Lộ trình</span><span><i style="background:var(--food)"></i>Thâm hụt</span><span><i style="background:#e5483b"></i>Dư calo</span></div>
 </section>
 <section class="card"><div class="ch"><h2>Dữ liệu</h2></div>
-  <div class="ext dbt" style="margin-top:0"><button id="bImp" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Nhập mã</button><button id="bExp" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Sao lưu</button><button id="bRes" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Khôi phục</button></div>
+  <div class="ext dbt" style="margin-top:0"><button id="addKg" style="grid-column:auto;background:var(--soft);color:var(--ink)">Ghi cân</button><button id="bImp" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Nhập mã</button><button id="bExp" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Sao lưu</button><button id="bRes" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Khôi phục</button></div>
   <input type="file" id="fRes" accept="application/json,.json" hidden>
   <p class="tip" id="bkNote"></p>
   <p class="sfoot" style="margin-top:10px">Nguồn: Viện Dinh dưỡng Quốc gia (10/12/2026), USDA, 2024 Adult Compendium</p><div class="plan" id="plan" hidden></div></section>
@@ -611,7 +608,7 @@ function today(){const d=days[sel],t=tot(d),B=budget(t),left=B-t.kin,C=2*Math.PI
     :`<p class="tip" style="margin:0">Chưa có buổi tập trong ngày.</p>`;
 }
 // Thẻ cân nặng (trang Tiến độ): luôn hiện lần cân mới nhất.
-function wCard(){const t0=ymd(new Date()),lw=lastW(t0),s0=+prof.startWeight||0,g=+prof.goalWeight||0;
+function wCard(){if(!$('wNow'))return;const t0=ymd(new Date()),lw=lastW(t0),s0=+prof.startWeight||0,g=+prof.goalWeight||0;
   $('wNow').textContent=lw?fmt(lw.v,1):'–';$('wDate').textContent=lw&&lw.k!==t0?'kg · '+dm(lw.k):'kg';
   $('wBar').style.width=lw&&s0&&g?Math.max(0,Math.min(100,(s0-lw.v)/(s0-g)*100))+'%':'0';
   $('wStart').textContent=s0?`${fmt(s0,1)} kg`:'';$('wGoalL').textContent=g?`${fmt(g,1)} kg`:'';
