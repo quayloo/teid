@@ -57,6 +57,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--food);outline-o
 .bar>div:first-child{min-width:0}.bar p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar h1{white-space:nowrap;font-size:clamp(21px,6.4vw,26px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .bar p{font-size:14px;font-weight:700;color:var(--mut);margin-top:3px}
+.mlbl{font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 -8px 2px}
 .strip{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/7);gap:6px;margin-top:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .strip::-webkit-scrollbar{display:none}
 .dy{scroll-snap-align:start}
@@ -117,8 +118,9 @@ header[hidden]{display:none}
 .dy.tod:not(.sel) b{color:var(--food)}
 </style>
 <header>
-  <div class="bar"><div><h1 id="ttl">Hôm nay</h1><p id="dsub">…</p></div>
+  <div class="bar"><div><h1 id="ttl">Hôm nay</h1></div>
   <div class="hb"><button class="cb" id="cb" hidden></button></div></div>
+  <p class="mlbl" id="dsub"></p>
   <div class="strip" id="strip"></div>
   <div class="stk" id="stk" hidden></div>
 </header>
