@@ -535,9 +535,9 @@ function monthLbl(){return;const sp=$('strip');let k=sel;if(sp.clientWidth){cons
   const d=parse(k),txt=`Tháng ${d.getMonth()+1}, ${d.getFullYear()}`;if($('dsub').textContent!==txt)$('dsub').textContent=txt}
 // Cấp độ streak: mốc tính theo % số ngày của kế hoạch (5%, 10%, 20%, 40%, 80%); chưa có kế hoạch thì dùng 3, 7, 14, 28, 56 ngày.
 const TIERS=[{n:'Tắt'},
- {n:'Mồi lửa',o:['#ff7f45','#ffa25c','#ffc98a'],m:['#ffab68','#ffe2a2'],c:['#fffdf2','#ffefb2','#ffd47a'],bg:['#ffc58a','#ff9150','#f0703a'],sc:.68,gl:'rgba(255,170,90,.75)',ec:'#ffe7a8',sp:1.6,em:2,wv:0},
- {n:'Bùng cháy',o:['#e5481c','#ff7428','#ffad55'],m:['#ff8a2e','#ffd25c'],c:['#fffbe6','#ffe67c','#ffc43c'],bg:['#ffb347','#ff6a2b','#d9361b'],sc:.84,gl:'rgba(255,130,50,.8)',ec:'#ffe08a',sp:1.3,em:4,wv:0},
- {n:'Rực lửa',o:['#c41c0d','#ef4718','#ff8a2a'],m:['#ff6612','#ffbd3c'],c:['#ffffff','#fff1a2','#ffd23c'],bg:['#ff8a3d','#e8401c','#a81d10'],sc:1,gl:'rgba(255,100,40,.85)',ec:'#ffd27a',sp:1.1,em:6,wv:0},
+ {n:'Mồi lửa',o:['#ff7f45','#ffa25c','#ffc98a'],m:['#ffab68','#ffe2a2'],c:['#fffdf2','#ffefb2','#ffd47a'],bg:['#ffc58a','#ff9150','#f0703a'],sc:0.8,gl:'rgba(255,170,90,.75)',ec:'#ffe7a8',sp:1.6,em:2,wv:0},
+ {n:'Bùng cháy',o:['#e5481c','#ff7428','#ffad55'],m:['#ff8a2e','#ffd25c'],c:['#fffbe6','#ffe67c','#ffc43c'],bg:['#ffb347','#ff6a2b','#d9361b'],sc:0.86,gl:'rgba(255,130,50,.8)',ec:'#ffe08a',sp:1.3,em:4,wv:0},
+ {n:'Rực lửa',o:['#c41c0d','#ef4718','#ff8a2a'],m:['#ff6612','#ffbd3c'],c:['#ffffff','#fff1a2','#ffd23c'],bg:['#ff8a3d','#e8401c','#a81d10'],sc:0.92,gl:'rgba(255,100,40,.85)',ec:'#ffd27a',sp:1.1,em:6,wv:0},
  {n:'Lửa vàng',o:['#d08300','#ffb300','#ffd54a'],m:['#ffc21a','#fff08a'],c:['#ffffff','#fffbe0','#fff2a0'],bg:['#ffcf5a','#e8920a','#9c5a00'],sc:1,gl:'rgba(255,214,90,.85)',ec:'#fff3b0',sp:1.0,em:8,wv:0},
  {n:'Lửa xanh',o:['#1d4ed8','#3b82f6','#60a5fa'],m:['#38bdf8','#a5f3fc'],c:['#ffffff','#e0f7ff','#b8ecff'],bg:['#4f7cff','#2b3fc7','#16206e'],sc:1.04,gl:'rgba(110,190,255,.9)',ec:'#c8ecff',sp:.9,em:10,wv:0},
  {n:'Lửa tím',o:['#6d28d9','#a855f7','#d8b4fe'],m:['#c084fc','#f5d0fe'],c:['#ffffff','#fae8ff','#f0abfc'],bg:['#b26bff','#7b2fd6','#3d1474'],sc:1.07,gl:'rgba(225,165,255,.9)',ec:'#f5d0fe',sp:.8,em:12,wv:0,st:1}];
@@ -554,7 +554,7 @@ const FP={t1:'M42 7c2.4 3 1.6 6.2-.9 7.6-.6-2.1-1.7-3.4-3.3-3.9 2.3-.6 3.7-2 4.2
  m:'M28 15c2.4 5.6 6.6 8.4 7.9 13.6 1.4-1.8 2-4 1.9-6.2 3.6 4 5.6 9 5.2 14.6C42.5 46 36.4 53.5 28 53.5S13.5 46 13.2 38c-.2-5 2-9 5.2-11.6.1 2.6 1.1 4.7 3 5.9C20.6 25.4 23.4 19.6 28 15z',
  c:'M28 29c2.6 4.4 7 7.6 7 13.6 0 6.5-3.2 10.9-7 10.9s-7-4.4-7-10.4c0-3.5 1.6-5.7 3.4-7.6.4 2 1.4 3.2 2.6 3.5-.6-3.6-.2-6.9 1-10z'};
 // Ngọn lửa lớn của thẻ streak: ảnh động theo từng cấp (icons/lua/c1..c6.webp; c0 là ảnh tĩnh khi chưa có streak).
-function bigFlame(t){return `<img class="bfl" src="icons/lua/c${TIERS[t]&&t?t:0}.webp" alt="" decoding="async">`}
+function bigFlame(t){const T=TIERS[t]||{};return `<img class="bfl" src="icons/lua/c${t&&T.o?t:0}.webp" alt="" decoding="async" style="transform:translateY(-8%) scale(${t?T.sc||1:1});transform-origin:50% 90%">`}
 const flameSm=t=>{const i=TIERS[t]?.o?t:2;return `<svg viewBox="0 0 56 56" overflow="visible"><path class="f3" fill="url(#tO${i})" d="M39.5 7.5c1.9 2.9 1.1 5.6-1 7-.6-2-1.7-3.2-3.2-3.6 2.1-.5 3.6-1.7 4.2-3.4z"/><path class="f1" fill="url(#tO${i})" d="M28 3c3 7-2 10-6 15C14 24 8 30 8 38c0 10.5 9 17 20 17s20-6.5 20-17c0-7-4-12-8-16 0 4-2 7-5 8 2-8-1-20-7-27z"/><path class="f2" fill="url(#tC${i})" d="M28 55c-6.5 0-11-4.5-11-10.5 0-5.5 4-9 7.5-13 1 3.5 3 5.5 5.5 5.7-.5-3.7 1-6.7 3-8.7 3.5 4 6 9 6 15 0 7-4.5 11.5-11 11.5z"/></svg>`};
 const EMX=[[-14,0],[10,.7],[-4,1.4],[16,2.1],[-18,2.5],[6,.35],[-10,1.05],[13,1.75],[-2,2.3],[18,.9],[-16,1.6],[3,2.7]];
 const embers=n=>EMX.slice(0,n).map(([x,t],i)=>`<i class="em2" style="--x:${x}px;animation-delay:${(t*4/3).toFixed(2)}s${i%2?';width:3px;height:3px':''}"></i>`).join('');
