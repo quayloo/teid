@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0f3d2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -381,9 +381,9 @@ svg text{font:12px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
 
 
 <style>
-.ov{position:fixed;inset:0;z-index:10;background:rgba(5,12,9,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100%);z-index:10;background:rgba(5,12,9,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .ov.on{opacity:1;pointer-events:auto}
-.sh{width:100%;max-width:560px;background:var(--card);border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:92vh;overflow:auto}
+.sh{width:100%;max-width:560px;background:var(--card);border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:calc(var(--vvh,100vh) - 24px);overflow:auto;overscroll-behavior:contain}
 .ov.on .sh{transform:none}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 .sh h2{font-size:21px;font-weight:800;letter-spacing:-.01em}
@@ -558,6 +558,10 @@ function sheet(html){$('shB').innerHTML=html;if(!isOpen()){$('ov').classList.add
 function hideSheet(){$('ov').classList.remove('on');document.activeElement?.blur?.()}
 function closeSheet(){if(!isOpen())return;if(history.state?.sheet)history.back();else hideSheet()}
 addEventListener('popstate',()=>{if(isOpen())hideSheet()});
+// Bàn phím: lớp phủ bám theo vùng nhìn thấy (visualViewport) để bảng nhập luôn nằm trên bàn phím; cuộn ô đang nhập vào giữa bảng.
+(()=>{const vv=window.visualViewport;if(!vv)return;const fit=()=>{const r=document.documentElement.style;r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px')};
+  vv.addEventListener('resize',()=>{fit();const a=document.activeElement;if(isOpen()&&a&&$('shB').contains(a))setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60)});vv.addEventListener('scroll',fit);fit()})();
+$('shB').addEventListener('focusin',e=>{if(e.target.matches('input,select'))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300)});
 $('ov').onclick=e=>{if(e.target===$('ov'))closeSheet()};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const dayLbl=()=>sel===ymd(new Date())?'hôm nay':dm(sel);
