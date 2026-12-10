@@ -46,6 +46,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--food);outline-o
 <div class="app">
 
 <style>
+header{position:sticky;top:0;z-index:6;background:var(--bg);margin:calc(-1*(env(safe-area-inset-top,0px) + 14px)) -16px 0;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 8px;transition:box-shadow .2s}
+header.sc{box-shadow:0 8px 14px -12px rgba(0,0,0,.3)}
+header[hidden]{display:none}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;height:48px}
 .bar h1{line-height:34px!important;height:34px}
 .hb{display:flex;align-items:center;gap:8px;flex:none}
@@ -124,11 +127,11 @@ header[hidden]{display:none}
   <div class="bar"><div><h1 id="ttl">Hôm nay</h1></div>
   <div class="hb"><button class="cb" id="cb" hidden></button></div></div>
   <div class="strip" id="strip"></div>
-  <div class="stk" id="stk" hidden></div>
 </header>
 <div class="ptop" id="ptop" hidden><button class="bk" id="pBk" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Tiến độ</h1></div>
 
 <main id="v-today">
+<div class="stk" id="stk" hidden></div>
 <button class="card" id="onb" hidden style="width:100%;text-align:left;border:2px solid var(--food)"><b style="font-size:16px">Thiết lập hồ sơ để tính mục tiêu calo</b><p class="tip" style="margin-top:4px">Nhập tuổi, chiều cao, cân nặng, mục tiêu. Chạm để bắt đầu.</p></button>
 <style>
 .hero{background:var(--moss);color:#fff;border-radius:26px;padding:20px 18px 18px;margin-top:16px;position:relative;overflow:hidden}
@@ -758,6 +761,7 @@ $('q').oninput=()=>{libMax=150;lib()};
 // Ẩn bàn phím khi bấm Tìm/Enter hoặc khi bắt đầu cuộn danh sách.
 $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('q').blur()}};
 addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{$('strip').dataset.sel='';strip()},150)});
+addEventListener('scroll',()=>document.querySelector('header').classList.toggle('sc',scrollY>4),{passive:true});
 $('strip').addEventListener('scroll',()=>requestAnimationFrame(monthLbl),{passive:true});
 addEventListener('touchmove',()=>{if(document.activeElement===$('q'))$('q').blur()},{passive:true});
 $('chips').onclick=e=>{const k=e.target.closest('[data-k]');if(k){libKind=k.dataset.k;libGroup='';libMax=150;lib();scrollTo(0,0);return}const b=e.target.closest('[data-g]');if(b){libGroup=libGroup===b.dataset.g?'':b.dataset.g;libMax=150;lib();scrollTo(0,0)}};
