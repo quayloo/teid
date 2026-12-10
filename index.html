@@ -41,6 +41,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--food);outline-o
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gF1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8321a"/><stop offset=".55" stop-color="#ff7a1f"/><stop offset="1" stop-color="#ffb52e"/></linearGradient><linearGradient id="gF2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#fff3b0"/></linearGradient></defs></svg>
 <div class="app">
 
 <style>
@@ -54,17 +55,31 @@ header[hidden]{display:none}
 .dy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:16px;min-height:62px}
 .dy small{font-size:12px;color:var(--mut);font-weight:500}
 .dy b{font-size:17px;font-weight:700}
-.dy i{width:14px;height:14px;display:grid;place-items:center}
-.dy i svg{width:14px;height:14px}
-.dy i.ok svg{fill:#ff7a2f}.dy i.live svg{fill:#ff7a2f;opacity:.5}
-.dy i.over::after,.dy i.miss::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--coral)}
-.dy i.miss::after{background:none;border:1.5px solid var(--mut);width:5px;height:5px}
+.dy{position:relative}
+.dy i{width:8px;height:8px;display:grid;place-items:center}
+.dy i.over::after,.dy i.open::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--coral)}
+.dy i.open::after{background:none;border:1.5px solid var(--mut);width:5px;height:5px}
 .dy.pre{opacity:.35}
-.dy.sel i svg{fill:#ffb37a;opacity:1}
+.dy.ok b,.dy.ok i{visibility:hidden}
+.dy .fl{position:absolute;left:50%;top:21px;width:34px;height:38px;transform:translateX(-50%);filter:drop-shadow(0 3px 6px rgba(255,98,30,.35));animation:flk 2.4s ease-in-out infinite}
+@keyframes flk{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06,.97)}}
 .bar h1 .dn{font-size:14px;font-weight:700;color:var(--food);background:var(--soft);border-radius:10px;padding:3px 8px;margin-left:8px;vertical-align:middle;letter-spacing:0}
-.stk{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--card);border-radius:16px;padding:10px 14px}
-.stk svg{width:26px;height:26px;flex:none;fill:#ff7a2f}.stk.zero svg{fill:var(--line)}
-.stk b{font-size:16px;font-weight:800}.stk p{font-size:12px;color:var(--mut);margin-top:1px}
+.stk{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin-top:12px;border-radius:22px;padding:14px 16px;color:#fff;
+  background:radial-gradient(120% 140% at 0% 0%,#ffb347 0%,#ff6a2b 45%,#d9361b 100%);box-shadow:0 8px 24px -10px rgba(217,54,27,.6);position:relative;overflow:hidden}
+.stk::after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,160,.35),transparent 70%)}
+.stk.zero{background:var(--card);color:var(--ink);box-shadow:none}.stk.zero::after{display:none}
+.stk .big{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#fff6d8 0%,rgba(255,246,216,.55) 45%,rgba(255,255,255,.12) 72%);display:grid;place-items:center;position:relative;z-index:1}
+.stk .big svg{width:52px;height:60px;filter:drop-shadow(0 4px 8px rgba(150,30,0,.4));animation:flk2 2.4s ease-in-out infinite}
+.stk.zero .big{background:var(--soft)}.stk.zero .big svg{filter:grayscale(1) opacity(.35);animation:none}
+@keyframes flk2{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.97)}}
+.stk .n{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stk .n small{font-size:15px;font-weight:700;letter-spacing:0;margin-left:6px}
+.stk p{font-size:12px;opacity:.9;margin-top:4px;position:relative;z-index:1}
+.stk>div{position:relative;z-index:1}
+.cls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.cls b{font-size:15px}.cls p{font-size:13px;color:var(--mut);margin-top:2px}
+.cls button{min-height:44px;padding:0 16px;border-radius:14px;background:var(--moss);color:#fff;font-weight:700;font-size:14px}
+.cls button.alt{background:var(--soft);color:var(--ink)}
 .stk[hidden]{display:none}
 .dy.sel{background:var(--moss);color:#fff;opacity:1}.dy.sel small{color:#cfe0d6}
 .dy.tod:not(.sel) b{color:var(--food)}
@@ -149,6 +164,7 @@ header[hidden]{display:none}
 </style>
 <section class="card"><div class="ch"><h2>Bữa ăn</h2><span id="mSum"></span></div><div id="meals"></div></section>
 <section class="card"><div class="ch"><h2>Tập luyện</h2><span id="wSum"></span></div><div id="wks"></div><button class="addm" id="addW">+ Thêm bài tập</button></section>
+<section class="card cls" id="cls" hidden></section>
 
 <style>
 .wcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
@@ -361,27 +377,35 @@ const kgNow=()=>lastW(sel)?.v||+prof.startWeight||80;
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 const defSlot=()=>{const h=new Date().getHours();return h<10?'Sáng':h<15?'Trưa':h<20?'Tối':'Phụ'};
 
-const FLAME='<svg viewBox="0 0 24 24"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.4-1.4 2-3.4 2.6 1.9 4.2 4.6 4.2 7.4A7 7 0 0 1 12 23a7 7 0 0 1-7-7c0-5 5.5-7.5 7-14z"/></svg>';
+const FLAME='<svg viewBox="0 0 48 56"><path fill="url(#gF1)" d="M25 1c2 7.5-1.8 11.6-5.4 15.6C15.8 20.8 10 26 10 34.5 10 47 17 55 24.5 55S39 47.8 39 36.6c0-6.8-3-12-6.4-15.6.3 4-1.2 7.3-4 8.2C30 20.5 28.6 9 25 1z"/><path fill="url(#gF2)" d="M24.5 55c-4.8 0-8.2-3.6-8.2-8.6 0-5 3.4-7.8 6.4-11.2.6 2.8 2.3 4.4 4.3 4.6-.5-3.2.7-6 2.4-8 2.2 3.4 3.4 7 3.4 11.2 0 7-3.5 12-8.3 12z"/></svg>';
 const startK=()=>prof.startDate||Object.keys(days).filter(k=>(days[k].meals||[]).length||(days[k].workouts||[]).length).sort()[0]||null;
 const dayNo=k=>{const s0=startK();return s0&&k>=s0?Math.round((parse(k)-parse(s0))/864e5)+1:null};
 const planDays=()=>{const s0=+prof.startWeight,g=+prof.goalWeight,r=+prof.weeklyLossKg;return s0&&g&&r>0&&s0>g?Math.ceil((s0-g)/r*7):null};
-// Đánh giá một ngày: ok = có ghi bữa ăn và calo nạp không vượt ngân sách (mục tiêu + phần calo tập được cộng lại);
-// over = vượt ngân sách; miss = ngày đã qua mà không ghi bữa nào; live = hôm nay đang đạt (chưa hết ngày).
-function dayStat(k){const s0=startK(),t0=ymd(new Date());if(!s0||k<s0||k>t0||!prof.kcalTarget)return null;const t=tot(days[k]);
-  if(!t.n)return k<t0?'miss':null;const ok=t.kin<=budget(t);return !ok?'over':k===t0?'live':'ok'}
-function streak(){const t0=ymd(new Date());let n=0;const d=parse(t0);const st=dayStat(t0);if(st!=='live')d.setDate(d.getDate()-1);
-  for(;;){const k=ymd(d),x=dayStat(k);if(x==='ok'||x==='live'){n++;d.setDate(d.getDate()-1)}else break}return n}
-function strip(){const d=parse(sel),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const t=ymd(new Date()),s0=startK();let h='',wOk=0,wBad=0;
-  for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const k=ymd(x),st=dayStat(k);if(st==='ok'||st==='live')wOk++;if(st==='over'||st==='miss')wBad++;
-    const lab=st==='ok'?', đạt mục tiêu':st==='live'?', đang trong mục tiêu':st==='over'?', vượt mục tiêu':st==='miss'?', không ghi':'';
-    h+=`<button class="dy${k===sel?' sel':''}${k===t?' tod':''}${s0&&k<s0?' pre':''}" data-k="${k}" aria-label="${WDL[x.getDay()]} ${dm(k)}${lab}"><small>${WD[x.getDay()]}</small><b>${x.getDate()}</b><i class="${st||''}">${st==='ok'||st==='live'?FLAME:''}</i></button>`}
+// Đánh giá chỉ áp dụng cho ngày đã CHỐT: ok = có ghi bữa ăn và calo nạp không vượt ngân sách (mục tiêu + phần calo tập cộng lại);
+// over = vượt ngân sách hoặc chốt mà không ghi bữa nào. Ngày đã qua chưa chốt: open (không xét, làm đứt chuỗi). Hôm nay chưa chốt: null.
+function dayStat(k){const s0=startK(),t0=ymd(new Date());if(!s0||k<s0||k>t0||!prof.kcalTarget)return null;const d=days[k];
+  if(!d?.closed)return k<t0?'open':null;const t=tot(d);return t.n&&t.kin<=budget(t)?'ok':'over'}
+function streak(){const t0=ymd(new Date());let n=0;const d=parse(t0);if(dayStat(t0)!=='ok')d.setDate(d.getDate()-1);
+  while(dayStat(ymd(d))==='ok'){n++;d.setDate(d.getDate()-1)}return n}
+function closeBox(){const e=$('cls'),t0=ymd(new Date()),s0=startK();if(!s0||sel<s0||sel>t0||!prof.kcalTarget){e.hidden=true;return}e.hidden=false;
+  const d=days[sel],t=tot(d),B=budget(t),st=dayStat(sel),lbl=sel===t0?'hôm nay':dm(sel);
+  e.innerHTML=d?.closed?`<div><b>${st==='ok'?'Đã chốt · Đạt mục tiêu':'Đã chốt · Không đạt'}</b><p>${t.n?`${fmt(t.kin)} / ${fmt(B)} kcal ngân sách`:'Không ghi bữa ăn nào'}. Sửa bữa ăn sau khi chốt thì kết quả tự tính lại.</p></div><button class="alt" id="clsB">Mở lại</button>`
+    :`<div><b>Ghi xong ${lbl}?</b><p>Chốt ngày để tính streak. Ngày chưa chốt không được xét.</p></div><button id="clsB">Chốt ngày</button>`;
+  $('clsB').onclick=async()=>{const was=!!days[sel]?.closed;const ok=await save(x=>{if(was)delete x.closed;else x.closed=true});
+    if(ok&&!was){const r=dayStat(sel);toast(r==='ok'?`Đạt mục tiêu · chuỗi ${streak()} ngày`:'Đã chốt · ngày này không đạt')}}}
+function strip(){const d=parse(sel),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const t=ymd(new Date()),s0=startK();let h='',wOk=0,wBad=0,wOpen=0;
+  for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const k=ymd(x),st=dayStat(k);if(st==='ok')wOk++;if(st==='over')wBad++;if(st==='open')wOpen++;
+    const lab=st==='ok'?', đạt mục tiêu':st==='over'?', không đạt':st==='open'?', chưa chốt':'';
+    h+=`<button class="dy${k===sel?' sel':''}${k===t?' tod':''}${s0&&k<s0?' pre':''}${st==='ok'?' ok':''}" data-k="${k}" aria-label="${WDL[x.getDay()]} ${dm(k)}${lab}"><small>${WD[x.getDay()]}</small><b>${x.getDate()}</b><i class="${st||''}"></i>${st==='ok'?`<span class="fl">${FLAME}</span>`:''}</button>`}
   $('strip').innerHTML=h;const sd=parse(sel),n=dayNo(sel),P=planDays();
   const dn=n?`Ngày ${n}${P?'/'+P:''}`:'';
   if(sel===t)$('ttl').innerHTML=`Hôm nay${dn?` <span class="dn">${dn}</span>`:''}`;
   else $('ttl').textContent=n?dn:s0&&sel<s0?'Trước kế hoạch':dm(sel);
   $('dsub').textContent=`${WDL[sd.getDay()]}, ${pad(sd.getDate())} tháng ${sd.getMonth()+1}, ${sd.getFullYear()}`;
-  const S=streak(),e=$('stk');e.hidden=!prof.kcalTarget||!s0;e.classList.toggle('zero',!S);
-  e.innerHTML=`${FLAME}<div><b>${S?`${S} ngày liên tiếp đạt mục tiêu`:'Chưa có chuỗi ngày đạt'}</b><p>${t>=ymd(mon)&&t<=ymd(new Date(mon.getTime()+6*864e5))?'Tuần này':`Tuần ${dm(ymd(mon))}–${dm(ymd(new Date(mon.getTime()+6*864e5)))}`}: ${wOk} ngày đạt · ${wBad} không đạt. Đạt: có ghi bữa ăn, calo nạp không vượt ngân sách ngày.</p></div>`}
+  const S=streak(),e=$('stk'),sun=ymd(new Date(mon.getTime()+6*864e5)),wl=t>=ymd(mon)&&t<=sun?'Tuần này':`Tuần ${dm(ymd(mon))}–${dm(sun)}`;
+  e.hidden=!prof.kcalTarget||!s0;e.classList.toggle('zero',!S);
+  e.innerHTML=`<span class="big">${FLAME}</span><div><div class="n num">${S}<small>ngày liên tiếp</small></div><p>${S?'Giữ chuỗi: ghi đủ bữa, chốt ngày khi xong.':'Chốt ngày đạt mục tiêu để bắt đầu chuỗi.'}<br>${wl}: ${wOk} đạt · ${wBad} không đạt${wOpen?` · ${wOpen} chưa chốt`:''}</p></div>`;
+  closeBox()}
 
 function today(){const d=days[sel],t=tot(d),B=budget(t),left=B-t.kin,C=2*Math.PI*86,C2=2*Math.PI*70;
   $('hEat').textContent=fmt(t.kin);$('hEx').textContent=fmt(t.out);
