@@ -535,9 +535,9 @@ function monthLbl(){return;const sp=$('strip');let k=sel;if(sp.clientWidth){cons
   const d=parse(k),txt=`Tháng ${d.getMonth()+1}, ${d.getFullYear()}`;if($('dsub').textContent!==txt)$('dsub').textContent=txt}
 // Cấp độ streak: mốc tính theo % số ngày của kế hoạch (5%, 10%, 20%, 40%, 80%); chưa có kế hoạch thì dùng 3, 7, 14, 28, 56 ngày.
 const TIERS=[{n:'Tắt'},
- {n:'Mồi lửa',o:['#ff7f45','#ffa25c','#ffc98a'],m:['#ffab68','#ffe2a2'],c:['#fffdf2','#ffefb2','#ffd47a'],bg:['#ffc58a','#ff9150','#f0703a'],sc:0.8,gl:'rgba(255,170,90,.75)',ec:'#ffe7a8',sp:1.6,em:2,wv:0},
- {n:'Bùng cháy',o:['#e5481c','#ff7428','#ffad55'],m:['#ff8a2e','#ffd25c'],c:['#fffbe6','#ffe67c','#ffc43c'],bg:['#ffb347','#ff6a2b','#d9361b'],sc:0.86,gl:'rgba(255,130,50,.8)',ec:'#ffe08a',sp:1.3,em:4,wv:0},
- {n:'Rực lửa',o:['#c41c0d','#ef4718','#ff8a2a'],m:['#ff6612','#ffbd3c'],c:['#ffffff','#fff1a2','#ffd23c'],bg:['#ff8a3d','#e8401c','#a81d10'],sc:0.92,gl:'rgba(255,100,40,.85)',ec:'#ffd27a',sp:1.1,em:6,wv:0},
+ {n:'Mồi lửa',o:['#ff7f45','#ffa25c','#ffc98a'],m:['#ffab68','#ffe2a2'],c:['#fffdf2','#ffefb2','#ffd47a'],bg:['#ffc58a','#ff9150','#f0703a'],sc:0.64,gl:'rgba(255,170,90,.75)',ec:'#ffe7a8',sp:1.6,em:2,wv:0},
+ {n:'Bùng cháy',o:['#e5481c','#ff7428','#ffad55'],m:['#ff8a2e','#ffd25c'],c:['#fffbe6','#ffe67c','#ffc43c'],bg:['#ffb347','#ff6a2b','#d9361b'],sc:0.69,gl:'rgba(255,130,50,.8)',ec:'#ffe08a',sp:1.3,em:4,wv:0},
+ {n:'Rực lửa',o:['#c41c0d','#ef4718','#ff8a2a'],m:['#ff6612','#ffbd3c'],c:['#ffffff','#fff1a2','#ffd23c'],bg:['#ff8a3d','#e8401c','#a81d10'],sc:0.74,gl:'rgba(255,100,40,.85)',ec:'#ffd27a',sp:1.1,em:6,wv:0},
  {n:'Lửa vàng',o:['#d08300','#ffb300','#ffd54a'],m:['#ffc21a','#fff08a'],c:['#ffffff','#fffbe0','#fff2a0'],bg:['#ffcf5a','#e8920a','#9c5a00'],sc:1,gl:'rgba(255,214,90,.85)',ec:'#fff3b0',sp:1.0,em:8,wv:0},
  {n:'Lửa xanh',o:['#1d4ed8','#3b82f6','#60a5fa'],m:['#38bdf8','#a5f3fc'],c:['#ffffff','#e0f7ff','#b8ecff'],bg:['#4f7cff','#2b3fc7','#16206e'],sc:1.04,gl:'rgba(110,190,255,.9)',ec:'#c8ecff',sp:.9,em:10,wv:0},
  {n:'Lửa tím',o:['#6d28d9','#a855f7','#d8b4fe'],m:['#c084fc','#f5d0fe'],c:['#ffffff','#fae8ff','#f0abfc'],bg:['#b26bff','#7b2fd6','#3d1474'],sc:1.07,gl:'rgba(225,165,255,.9)',ec:'#f5d0fe',sp:.8,em:12,wv:0,st:1}];
