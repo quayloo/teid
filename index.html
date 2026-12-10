@@ -70,25 +70,25 @@ header[hidden]{display:none}
 .dy i.open::after{background:none;border:1.5px solid var(--mut);width:5px;height:5px}
 .dy.pre{opacity:.35}
 .dy.ok b,.dy.ok i{visibility:hidden}
-.dy .fl{position:absolute;left:50%;top:21px;width:34px;height:38px;transform:translateX(-50%);filter:drop-shadow(0 3px 6px rgba(255,98,30,.35));}
+.dy .fl{position:absolute;left:50%;top:22px;width:38px;height:38px;transform:translateX(-50%);filter:drop-shadow(0 3px 6px rgba(255,98,30,.35));}
 .f1,.f2,.f3{transform-box:fill-box;transform-origin:50% 100%}
-.f1{animation:fSway 1.7s ease-in-out infinite;animation-delay:var(--d,0s)}
-.f2{animation:fCore 1.05s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
-.f3{animation:fTip 1.3s ease-in-out infinite;animation-delay:var(--d,0s)}
-@keyframes fSway{0%,100%{transform:skewX(0) scale(1,1)}20%{transform:skewX(-5deg) scale(.98,1.05)}45%{transform:skewX(3deg) scale(1.02,.96)}70%{transform:skewX(5deg) scale(.99,1.04)}}
-@keyframes fCore{0%{transform:scale(1,1) translateY(0);opacity:.9}100%{transform:scale(.86,1.14) translateY(-3%);opacity:1}}
-@keyframes fTip{0%,100%{transform:translate(0,0) scale(1);opacity:.9}50%{transform:translate(-8%,-10%) scale(.7);opacity:.35}}
+.f1{animation:fBody 3.4s cubic-bezier(.45,0,.55,1) infinite;animation-delay:var(--d,0s)}
+.f2{animation:fCore 2.8s cubic-bezier(.45,0,.55,1) infinite;animation-delay:var(--d,0s)}
+.f3{animation:fTip 3.6s cubic-bezier(.45,0,.55,1) infinite;animation-delay:var(--d,0s)}
+@keyframes fBody{0%,100%{transform:rotate(0) scale(1,1)}25%{transform:rotate(-2.5deg) scale(1.03,.97)}50%{transform:rotate(0) scale(.98,1.04)}75%{transform:rotate(2.5deg) scale(1.03,.97)}}
+@keyframes fCore{0%,100%{transform:scale(1,1);opacity:.92}35%{transform:scale(.93,1.09) translateY(-2%);opacity:1}70%{transform:scale(1.04,.95);opacity:.95}}
+@keyframes fTip{0%,100%{transform:translate(0,0) scale(1);opacity:.85}50%{transform:translate(-10%,-14%) scale(.75);opacity:.3}}
 .bar h1 .dn{font-size:14px;font-weight:700;color:var(--food);background:var(--soft);border-radius:10px;padding:3px 8px;margin-left:8px;vertical-align:middle;letter-spacing:0}
 .stk{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin-top:12px;border-radius:22px;padding:14px 16px;color:#fff;
   background:radial-gradient(120% 140% at 0% 0%,#ffb347 0%,#ff6a2b 45%,#d9361b 100%);box-shadow:0 8px 24px -10px rgba(217,54,27,.6);position:relative;overflow:hidden}
 .stk::after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,160,.35),transparent 70%)}
 .stk.zero{background:var(--card);color:var(--ink);box-shadow:none}.stk.zero::after{display:none}
 .stk .big{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#fff6d8 0%,rgba(255,246,216,.55) 45%,rgba(255,255,255,.12) 72%);display:grid;place-items:center;position:relative;z-index:1}
-.stk .big{animation:glow 1.8s ease-in-out infinite}
-.stk .big svg{width:52px;height:60px;filter:drop-shadow(0 4px 8px rgba(150,30,0,.4))}
+.stk .big{animation:glow 3.4s cubic-bezier(.45,0,.55,1) infinite}
+.stk .big svg{width:60px;height:60px;filter:drop-shadow(0 4px 8px rgba(150,30,0,.4))}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,214,120,.0)}50%{box-shadow:0 0 22px 4px rgba(255,214,120,.55)}}
-.stk .em{position:absolute;bottom:22px;width:4px;height:4px;border-radius:50%;background:#ffe08a;opacity:0;animation:ember 2.2s ease-out infinite}
-.stk .em:nth-of-type(2){left:46px}.stk .em:nth-of-type(3){left:56px;animation-delay:.7s;width:3px;height:3px}.stk .em:nth-of-type(4){left:64px;animation-delay:1.4s}
+.stk .em{position:absolute;bottom:22px;width:4px;height:4px;border-radius:50%;background:#ffe08a;opacity:0;animation:ember 3.6s cubic-bezier(.3,0,.6,1) infinite}
+.stk .em:nth-of-type(2){left:46px}.stk .em:nth-of-type(3){left:56px;animation-delay:1.2s;width:3px;height:3px}.stk .em:nth-of-type(4){left:64px;animation-delay:2.4s}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(6px,-52px);opacity:0}}
 .stk.zero .big,.stk.zero .f1,.stk.zero .f2,.stk.zero .f3,.cb.over *{animation:none}.stk.zero .em{display:none}
 .stk.zero .big{background:var(--soft)}.stk.zero .big svg{filter:grayscale(1) opacity(.35);animation:none}
@@ -397,7 +397,7 @@ const kgNow=()=>lastW(sel)?.v||+prof.startWeight||80;
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 const defSlot=()=>{const h=new Date().getHours();return h<10?'Sáng':h<15?'Trưa':h<20?'Tối':'Phụ'};
 
-const FLAME='<svg viewBox="0 0 48 56" overflow="visible"><path class="f3" fill="url(#gF1)" d="M33 6c1.2 2.6.4 4.6-1.2 5.8-.4-1.6-1.3-2.6-2.6-3 1.8-.4 3.2-1.4 3.8-2.8z"/><path class="f1" fill="url(#gF1)" d="M25 1c2 7.5-1.8 11.6-5.4 15.6C15.8 20.8 10 26 10 34.5 10 47 17 55 24.5 55S39 47.8 39 36.6c0-6.8-3-12-6.4-15.6.3 4-1.2 7.3-4 8.2C30 20.5 28.6 9 25 1z"/><path class="f2" fill="url(#gF2)" d="M24.5 55c-4.8 0-8.2-3.6-8.2-8.6 0-5 3.4-7.8 6.4-11.2.6 2.8 2.3 4.4 4.3 4.6-.5-3.2.7-6 2.4-8 2.2 3.4 3.4 7 3.4 11.2 0 7-3.5 12-8.3 12z"/></svg>';
+const FLAME='<svg viewBox="0 0 56 56" overflow="visible"><path class="f3" fill="url(#gF1)" d="M39.5 7.5c1.9 2.9 1.1 5.6-1 7-.6-2-1.7-3.2-3.2-3.6 2.1-.5 3.6-1.7 4.2-3.4z"/><path class="f1" fill="url(#gF1)" d="M28 3c3 7-2 10-6 15C14 24 8 30 8 38c0 10.5 9 17 20 17s20-6.5 20-17c0-7-4-12-8-16 0 4-2 7-5 8 2-8-1-20-7-27z"/><path class="f2" fill="url(#gF2)" d="M28 55c-6.5 0-11-4.5-11-10.5 0-5.5 4-9 7.5-13 1 3.5 3 5.5 5.5 5.7-.5-3.7 1-6.7 3-8.7 3.5 4 6 9 6 15 0 7-4.5 11.5-11 11.5z"/></svg>';
 const startK=()=>prof.startDate||Object.keys(days).filter(k=>(days[k].meals||[]).length||(days[k].workouts||[]).length).sort()[0]||null;
 const dayNo=k=>{const s0=startK();return s0&&k>=s0?Math.round((parse(k)-parse(s0))/864e5)+1:null};
 const planDays=()=>{const s0=+prof.startWeight,g=+prof.goalWeight,r=+prof.weeklyLossKg;return s0&&g&&r>0&&s0>g?Math.ceil((s0-g)/r*7):null};
@@ -427,7 +427,7 @@ function strip(){const d=parse(sel),mon=new Date(d);mon.setDate(d.getDate()-((d.
   const hi=new Date(Math.max(+parse(sel),+parse(t)+14*864e5));
   for(let x=new Date(lo);x<=hi;x.setDate(x.getDate()+1)){const k=ymd(x),st=dayStat(k);if(k>=monK&&k<=sunK){if(st==='ok')wOk++;if(st==='over')wBad++;if(st==='open')wOpen++}
     const lab=st==='ok'?', đạt mục tiêu':st==='over'?', không đạt':st==='open'?', chưa chốt':'';
-    h+=`<button class="dy${k===sel?' sel':''}${k===t?' tod':''}${s0&&k<s0?' pre':''}${st==='ok'?' ok':''}" data-k="${k}" aria-label="${WDL[x.getDay()]} ${dm(k)}${lab}">${x.getDate()===1?`<span class="mo">Th${x.getMonth()+1}</span>`:''}<small>${WD[x.getDay()]}</small><b>${x.getDate()}</b><i class="${st||''}"></i>${st==='ok'?`<span class="fl" style="--d:-${(x.getDate()*0.37)%1.7}s">${FLAME}</span>`:''}</button>`}
+    h+=`<button class="dy${k===sel?' sel':''}${k===t?' tod':''}${s0&&k<s0?' pre':''}${st==='ok'?' ok':''}" data-k="${k}" aria-label="${WDL[x.getDay()]} ${dm(k)}${lab}">${x.getDate()===1?`<span class="mo">Th${x.getMonth()+1}</span>`:''}<small>${WD[x.getDay()]}</small><b>${x.getDate()}</b><i class="${st||''}"></i>${st==='ok'?`<span class="fl" style="--d:-${((x.getDate()*0.53)%3.4).toFixed(2)}s">${FLAME}</span>`:''}</button>`}
   const sp=$('strip'),sig=sel+'|'+ymd(lo),keep=sp.dataset.sel===sig;sp.innerHTML=h;sp.dataset.sel=sp.clientWidth?sig:'';const cur=sp.querySelector('.sel');if(cur&&!keep){const ctr=()=>{const c=sp.querySelector('.sel');if(!c)return;const r=sp.getBoundingClientRect(),q=c.getBoundingClientRect();sp.scrollLeft+=q.left-r.left-(r.width-q.width)/2};ctr();requestAnimationFrame(ctr)}const sd=parse(sel),n=dayNo(sel),P=planDays();
   const dn=n?`Ngày ${n}${P?'/'+P:''}`:'';
   if(sel===t)$('ttl').innerHTML=`Hôm nay${dn?` <span class="dn">${dn}</span>`:''}`;
