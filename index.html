@@ -326,12 +326,9 @@ svg text{font:12px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
   <div class="wcard"><div class="wbig"><b class="num" id="wNow">–</b><span id="wDate">kg</span></div>
   <div><div class="wtrack"><div id="wBar"></div></div><div class="wlab"><span id="wStart"></span><span id="wGoalL"></span></div></div></div>
   <p class="tip" id="wTip" hidden></p>
-  <div class="fig" style="margin-top:14px"><svg id="c2" role="img" aria-label="Biểu đồ cân nặng"></svg></div>
-  <div class="lg"><span><i style="background:var(--ink)"></i>Đã cân</span><span><i style="background:var(--food)"></i>Lộ trình mục tiêu</span></div>
+  <div class="fig" style="margin-top:14px;height:240px"><svg id="c2" role="img" aria-label="Biểu đồ cân nặng và calo theo ngày"></svg></div>
+  <div class="lg"><span><i style="background:var(--ink);height:3px"></i>Cân nặng (kg, trục phải)</span><span><i style="background:var(--mut);height:2px"></i>Lộ trình</span><span><i style="background:var(--food)"></i>Đã ăn (kcal, trục trái)</span><span><i style="background:#e5483b"></i>Vượt ngân sách</span></div>
 </section>
-<section class="card"><div class="ch"><h2 id="jT">Hành trình</h2><span id="pPace"></span></div><div class="kp" id="kp"></div></section>
-<section class="card"><div class="ch"><h2>Calo 14 ngày</h2><span>kcal/ngày</span></div><div class="fig"><svg id="c1" role="img" aria-label="Biểu đồ calo 14 ngày"></svg></div>
-  <div class="lg"><span><i style="background:var(--food)"></i>Ăn vào</span><span><i style="background:var(--coral)"></i>Đốt thêm khi tập</span><span><i style="background:var(--ink);height:2px"></i>Mục tiêu</span></div></section>
 <section class="card"><div class="ch"><h2>Dữ liệu</h2><span>lưu trên máy này</span></div>
   <div class="ext dbt" style="margin-top:0"><button id="bImp" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Nhập mã</button><button id="bExp" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Sao lưu</button><button id="bRes" style="grid-column:auto;background:var(--soft);color:var(--ink);font-size:14px">Khôi phục</button></div>
   <input type="file" id="fRes" accept="application/json,.json" hidden>
@@ -796,33 +793,30 @@ async function del(spec){const [t,a,b]=spec.split(':').map((v,i)=>i?+v:v);
     m.items.splice(b,1);if(!m.items.length&&!m.lost){d.meals.splice(a,1);return}m.kcal=Math.max(0,Math.round((+m.kcal||0)-(+it.kcal||0)));for(const q of ['protein','fat','carb'])if(it[q])m[q]=Math.max(0,Math.round(((+m[q]||0)-it[q])*10)/10);if(m.kcalLo){m.kcalLo-=it.kcal;m.kcalHi-=it.kcal}m.title=m.items.map(i=>i.name).join(', ')});toast('Đã xoá')}
 
 function prog(){const ws=weights(),s0=+prof.startWeight||0,g=+prof.goalWeight||0,rate=+prof.weeklyLossKg||0.5,lw=ws.at(-1);
-  $('jT').textContent=s0&&g?`Hành trình ${fmt(s0,1)} → ${fmt(g,1)} kg`:'Hành trình';$('pPace').textContent=`${fmt(rate,1)} kg/tuần`;
-  const weeks=s0&&g?(s0-g)/rate:0,eta=prof.startDate?new Date(parse(prof.startDate).getTime()+weeks*7*864e5):null;
-  let avg='–';if(ws.length>=2){const dd=(parse(lw.k)-parse(ws[0].k))/864e5;if(dd>=7)avg=fmt((ws[0].v-lw.v)/dd*7,2)+' kg/tuần'}
-  $('kp').innerHTML=`<div><b class="num">${lw?fmt(s0-lw.v,1):'0'} kg</b><span>đã giảm</span></div><div><b class="num">${lw?fmt(Math.max(0,lw.v-g),1):'–'} kg</b><span>còn lại</span></div><div><b class="num">${eta?dm(ymd(eta))+'/'+eta.getFullYear():'–'}</b><span>dự kiến đạt</span></div><div><b class="num">${avg}</b><span>tốc độ thực tế</span></div>`;
   $('plan').innerHTML=[['Mức nền (Mifflin-St Jeor)',prof.bmr?fmt(prof.bmr)+' kcal':'–'],['Tiêu hao không tính tập (× 1,2)',prof.tdee?fmt(prof.tdee)+' kcal':'–'],['Thâm hụt cho '+fmt(rate,1)+' kg/tuần',prof.deficit?'−'+fmt(prof.deficit)+' kcal':'–'],['Mục tiêu ăn mỗi ngày',prof.kcalTarget?fmt(prof.kcalTarget)+' kcal':'–'],['Cộng thêm khi tập',fmt(eatBack()*100)+'% calo tập'],['Đạm mỗi ngày',fmt(prof.proteinTarget||120)+' g']].map(r=>`<div><span>${r[0]}</span><b class="num">${r[1]}</b></div>`).join('');
-  chart1();chart2()}
+  chart2()}
 
-function chart1(){const s=$('c1'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const end=parse(sel),a=[];
-  for(let i=13;i>=0;i--){const x=new Date(end);x.setDate(end.getDate()-i);const k=ymd(x);a.push({k,x,...tot(days[k])})}
-  const tg=+prof.kcalTarget||0,top=Math.ceil(Math.max(500,tg,...a.map(o=>Math.max(o.kin,o.out)))/500)*500;
-  const L=36,R=6,T=10,B=24,cw=(W-L-R)/14,y=v=>T+(H-T-B)*(1-v/top);let h='';
-  for(let v=0;v<=top;v+=top>2000?1000:500)h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-  a.forEach((o,i)=>{const x=L+i*cw,bw=Math.max(3,cw*.34);if(o.kin)h+=`<rect x="${x+cw/2-bw}" y="${y(o.kin)}" width="${bw}" height="${y(0)-y(o.kin)}" rx="3" fill="var(--food)"/>`;
-    if(o.out)h+=`<rect x="${x+cw/2+1}" y="${y(o.out)}" width="${bw}" height="${y(0)-y(o.out)}" rx="3" fill="var(--coral)"/>`;
-    if(i%2===1||W>=480)h+=`<text x="${x+cw/2}" y="${H-6}" text-anchor="middle" ${o.k===sel?'style="fill:var(--ink);font-weight:700"':''}>${o.x.getDate()}</text>`});
-  if(tg)h+=`<line x1="${L}" x2="${W-R}" y1="${y(tg)}" y2="${y(tg)}" stroke="var(--ink)" stroke-dasharray="5 4"/>`;s.innerHTML=h}
-
+// Biểu đồ gộp: cột = calo đã ăn mỗi ngày (trục trái, xanh; đỏ khi vượt ngân sách), đường = cân nặng (trục phải) và lộ trình mục tiêu.
 function chart2(){const s=$('c2'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const ws=weights(),g=+prof.goalWeight||0,s0=+prof.startWeight||0,rate=+prof.weeklyLossKg||0.5;
-  if(!ws.length||!prof.startDate||!g){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Chưa có số cân</text>`;return}
-  const t0=parse(prof.startDate).getTime(),tEnd=t0+((s0-g)/rate)*7*864e5,t1=Math.max(tEnd,parse(ws.at(-1).k).getTime());
-  const lo=Math.floor(Math.min(g,...ws.map(w=>w.v))-1),hi=Math.ceil(Math.max(s0,...ws.map(w=>w.v))+0.5);
-  const L=30,R=10,T=12,B=24,x=t=>L+(W-L-R)*(t-t0)/(t1-t0),y=v=>T+(H-T-B)*(hi-v)/(hi-lo);let h='';
-  for(let v=lo;v<=hi;v+=Math.max(1,Math.round((hi-lo)/4)))h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-  h+=`<line x1="${x(t0)}" y1="${y(s0)}" x2="${x(tEnd)}" y2="${y(g)}" stroke="var(--food)" stroke-width="2" stroke-dasharray="6 5"/>`;
-  h+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" points="${ws.map(w=>`${x(parse(w.k).getTime())},${y(w.v)}`).join(' ')}"/>`;
-  ws.forEach((w,i)=>h+=`<circle cx="${x(parse(w.k).getTime())}" cy="${y(w.v)}" r="${i===ws.length-1?5:3.5}" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>`);
-  h+=`<text x="${L}" y="${H-6}">${dm(prof.startDate)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${dm(ymd(new Date(t1)))}</text>`;s.innerHTML=h}
+  const t0k=ymd(new Date());let startK=prof.startDate||ws[0]?.k||t0k;let a0=parse(startK);const N0=Math.round((parse(t0k)-a0)/864e5)+1;
+  if(N0>60){a0=parse(t0k);a0.setDate(a0.getDate()-59)}if(N0<14){a0=parse(t0k);a0.setDate(a0.getDate()-13)}
+  const D=[];for(const d=new Date(a0);ymd(d)<=t0k;d.setDate(d.getDate()+1)){const k=ymd(d),t=tot(days[k]);D.push({k,d:new Date(d),kin:t.kin,B:t.n?budget(t):0})}
+  const n=D.length,L=34,R=34,T=12,B=24,cw=(W-L-R)/n,X=i=>L+cw*(i+.5);
+  const kTop=Math.ceil(Math.max(1500,+prof.kcalTarget||0,...D.map(o=>o.kin))/500)*500,yk=v=>T+(H-T-B)*(1-v/kTop);
+  const wv=[...ws.map(w=>w.v),s0,g].filter(Boolean),lo=Math.floor(Math.min(...wv)-.5),hi=Math.ceil(Math.max(...wv)+.5),yw=v=>T+(H-T-B)*(hi-v)/(hi-lo);
+  let h='';for(let v=0;v<=kTop;v+=kTop>2500?1000:500)h+=`<line x1="${L}" x2="${W-R}" y1="${yk(v)}" y2="${yk(v)}" stroke="var(--line)"/><text x="${L-5}" y="${yk(v)+4}" text-anchor="end">${v}</text>`;
+  const ws2=Math.max(1,Math.round((hi-lo)/4));for(let v=lo;v<=hi;v+=ws2)h+=`<text x="${W-R+5}" y="${yw(v)+4}">${v}</text>`;
+  const bw=Math.max(2,Math.min(14,cw*.62));
+  D.forEach((o,i)=>{if(o.kin)h+=`<rect x="${X(i)-bw/2}" y="${yk(o.kin)}" width="${bw}" height="${yk(0)-yk(o.kin)}" rx="${Math.min(3,bw/2)}" fill="${o.B&&o.kin>o.B?'#e5483b':'var(--food)'}" opacity=".55"/>`;
+    const step=n>30?7:n>14?3:2;if(i%step===(n-1)%step)h+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" ${o.k===t0k?'style="fill:var(--ink);font-weight:700"':''}>${o.d.getDate()}/${o.d.getMonth()+1}</text>`});
+  const idx=k=>(parse(k)-a0)/864e5;
+  if(prof.startDate&&g&&s0){const st=parse(prof.startDate),dl=(s0-g)/rate*7,i0=idx(prof.startDate),i1=n-1,wAt=i=>s0-(rate/7)*Math.min(dl,Math.max(0,i-i0));
+    h+=`<line x1="${X(Math.max(0,i0))}" y1="${yw(wAt(Math.max(0,i0)))}" x2="${X(i1)}" y2="${yw(wAt(i1))}" stroke="var(--mut)" stroke-width="1.8" stroke-dasharray="6 5"/>`}
+  const pts=ws.filter(w=>idx(w.k)>=0&&idx(w.k)<n);
+  if(pts.length>1)h+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(w=>`${X(idx(w.k))},${yw(w.v)}`).join(' ')}"/>`;
+  pts.forEach((w,i)=>h+=`<circle cx="${X(idx(w.k))}" cy="${yw(w.v)}" r="${i===pts.length-1?5:3.5}" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>`);
+  if(!pts.length)h+=`<text x="${W/2}" y="${T+14}" text-anchor="middle">Chưa có số cân trong khoảng này</text>`;
+  s.innerHTML=h}
 
 // Trang chính là Nhật ký; Thư viện mở khi thêm món; Tiến độ & hồ sơ mở bằng nút trên đầu trang.
 let subFromHome=false;
@@ -866,7 +860,7 @@ addEventListener('touchmove',()=>{if(document.activeElement===$('q'))$('q').blur
 $('chips').onclick=e=>{const k=e.target.closest('[data-k]');if(k){libKind=k.dataset.k;libGroup='';libMax=150;lib();scrollTo(0,0);return}const b=e.target.closest('[data-g]');if(b){libGroup=libGroup===b.dataset.g?'':b.dataset.g;libMax=150;lib();scrollTo(0,0)}};
 $('lst').onclick=e=>{const sp=e.target.closest('[data-sp]');if(sp)return openSport(SP.find(p=>p.k===sp.dataset.sp));const b=e.target.closest('[data-id]');if(!b)return;const x=(libMode==='e'?exs:allFoods()).find(i=>i.id===b.dataset.id);if(x)(libMode==='e'?openEx:openFood)(x)};
 addEventListener('hashchange',route);
-const ro1=new ResizeObserver(chart1);ro1.observe($('c1'));const ro2=new ResizeObserver(chart2);ro2.observe($('c2'));
+const ro2=new ResizeObserver(chart2);ro2.observe($('c2'));
 render();route();
 (async()=>{try{const [a,b]=await Promise.all(['data/vdd-thuc-pham.json','data/vdd-mon-an.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})));
   vF=a.items.map(o=>({id:'vf-'+o.c,code:o.c,name:o.n,en:o.en,group:o.g,kcal100:o.k,p100:o.p,f100:o.f,c100:o.cb,fib100:o.x,na100:o.na,warn:o.w,state:'100 g phần ăn được',src:'Viện Dinh dưỡng · CSDL thành phần thực phẩm'}));
