@@ -24,7 +24,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#f2f3ee,#0a0e0c);--card:light-dark(#ffffff,#151b18);--ink:light-dark(#122019,#eef3ef);--mut:light-dark(#66736b,#97a59c);--line:light-dark(#e6e9e3,#232c27);--moss:#0f3d2e;--lime:#b8f26b;--food:light-dark(#1f9a5d,#4fd68f);--coral:light-dark(#e65a35,#ff8360);--indigo:light-dark(#5856d6,#8b8aff);--soft:light-dark(#f2f5ef,#1c2420)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;overscroll-behavior-y:none}
+html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 .app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 h1,h2,h3,p{margin:0}
