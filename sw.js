@@ -1,5 +1,5 @@
 // Bộ nhớ đệm để app chạy được khi không có mạng. Đổi VERSION khi cập nhật dữ liệu lớn.
-const VERSION = 'teid-v28';
+const VERSION = 'teid-v29';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'data/vdd-thuc-pham.json', 'data/vdd-mon-an.json',
   'data/thuc-pham-bo-sung.json', 'data/bai-tap.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
