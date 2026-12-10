@@ -261,7 +261,7 @@ header[hidden]{display:none}
 .fm input,.fm select{height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink);width:100%}
 </style>
 <div class="libTop">
-<div class="ltop"><button class="bk" id="lBk" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1 id="lT">Thêm món</h1><p id="lS"></p></div></div>
+<div class="ltop"><button class="bk" id="lBk" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1 id="libT">Thêm món</h1><p id="lS"></p></div></div>
 <label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Tìm món, thực phẩm, đồ uống…" autocomplete="off"></label>
 <div class="chips" id="chips"></div>
 <div class="ext" id="ext"><button id="addF">+ Thêm món tự nhập</button></div>
@@ -320,7 +320,14 @@ svg text{font:12px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
 .seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;height:46px}
 .seg2 button{border-radius:9px;font-size:14px;font-weight:600;color:var(--mut)}
 .seg2 button.on{background:var(--ink);color:var(--bg)}
-.hint{font-size:12px;color:var(--mut);font-weight:500}
+.hint{font-size:12px;color:var(--mut);font-weight:500;line-height:1.45}
+.grp{padding-top:14px;border-top:1px solid var(--line);margin-top:14px}.grp:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.grp h3{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-bottom:10px}
+.grp h3 svg{width:18px;height:18px;fill:none;stroke:var(--food);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grp .fm label{white-space:nowrap}
+.grp>.hint{display:block;margin-top:8px}
+.in{position:relative;display:block}.in input{padding-right:52px}
+.in i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;font-weight:600;color:var(--mut);pointer-events:none}
 </style>
 <section class="sum" aria-live="polite"><h2>Mục tiêu ăn mỗi ngày</h2><div class="big num" id="sK">–</div>
   <div class="sg"><div><b class="num" id="sP">–</b><span>đạm</span></div><div><b class="num" id="sFt">–</b><span>béo</span></div><div><b class="num" id="sC">–</b><span>bột đường</span></div></div>
@@ -335,20 +342,26 @@ svg text{font:12px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
   <label class="w">Ngày bắt đầu<input id="iD" type="date"></label>
 </div></section>
 
-<section class="card"><div class="ch"><h2>Mục tiêu</h2></div><div class="fm">
-  <label>Cân nặng mục tiêu (kg)<input id="iG" type="number" inputmode="decimal" step="0.1"></label>
-  <label>Đặt theo<div class="seg2" id="iMode"><button data-v="rate">Tốc độ</button><button data-v="date">Ngày đạt</button></div></label>
-  <label id="lR">Giảm mỗi tuần (kg)<input id="iR" type="number" inputmode="decimal" step="0.1" placeholder="0,5"></label>
-  <label id="lT" hidden>Muốn đạt vào ngày<input id="iT" type="date"></label>
-  <label>Phút tập mỗi tuần<input id="iEx" type="number" inputmode="numeric" placeholder="ví dụ 150"><span class="hint">WHO khuyến nghị 150–300 phút cường độ vừa</span></label>
-  <label>Tập luyện mỗi ngày (kcal)<input id="iExK" type="number" inputmode="numeric" placeholder="300"><span class="hint">Vòng cam trên trang chính đầy khi đạt mức này</span></label>
-  <label>Đạm (g/kg cân nặng)<input id="iPk" type="number" inputmode="decimal" step="0.1" placeholder="1,5"><span class="hint">ISSN: 1,4–2,0 với người tập đều</span></label>
-</div></section>
+<section class="card"><div class="ch"><h2>Mục tiêu</h2></div>
+<div class="grp"><h3><svg viewBox="0 0 24 24"><path d="M5 20h14l-1.5-11h-11z"/><circle cx="12" cy="6" r="2.5"/></svg>Cân nặng</h3><div class="fm">
+  <label class="w">Đặt theo<div class="seg2" id="iMode"><button data-v="rate">Tốc độ giảm</button><button data-v="date">Ngày đạt</button></div></label>
+  <label>Cân nặng mục tiêu<span class="in"><input id="iG" type="number" inputmode="decimal" step="0.1" placeholder="75"><i>kg</i></span></label>
+  <label id="lR">Giảm mỗi tuần<span class="in"><input id="iR" type="number" inputmode="decimal" step="0.1" placeholder="0,5"><i>kg</i></span></label>
+  <label id="lT" hidden>Đạt vào ngày<input id="iT" type="date"></label>
+</div><p class="hint">CDC: giảm 0,45–0,9 kg mỗi tuần là tốc độ an toàn, dễ duy trì.</p></div>
+<div class="grp"><h3><svg viewBox="0 0 24 24"><path d="M5 9v6M19 9v6M2.5 10.5v3M21.5 10.5v3M5 12h14"/></svg>Tập luyện</h3><div class="fm">
+  <label>Mỗi ngày<span class="in"><input id="iExK" type="number" inputmode="numeric" placeholder="300"><i>kcal</i></span></label>
+  <label>Mỗi tuần<span class="in"><input id="iEx" type="number" inputmode="numeric" placeholder="150"><i>phút</i></span></label>
+</div><p class="hint">Mỗi ngày: calo đốt thêm khi tập, vòng cam trên trang chính đầy khi đạt mức này. Mỗi tuần: WHO khuyến nghị 150–300 phút cường độ vừa.</p></div>
+<div class="grp"><h3><svg viewBox="0 0 24 24"><path d="M12 3c-4 4-6 7-6 10a6 6 0 0012 0c0-3-2-6-6-10z"/></svg>Dinh dưỡng</h3><div class="fm">
+  <label>Đạm<span class="in"><input id="iPk" type="number" inputmode="decimal" step="0.1" placeholder="1,5"><i>g/kg</i></span></label>
+  <label>Chất béo<span class="in"><input id="iFp" type="number" inputmode="numeric" placeholder="25"><i>% kcal</i></span></label>
+</div><p class="hint">Đạm tính trên mỗi kg cân nặng; ISSN khuyến nghị 1,4–2,0 g/kg với người tập đều. Chất béo tính theo % năng lượng; bột đường là phần còn lại.</p></div>
+</section>
 
 <section class="card"><div class="ch"><h2>Kế hoạch tính toán</h2></div><div class="fm">
   <label class="w">Mức vận động ngoài giờ tập<select id="iA"><option value="1.2">Ít vận động (×1,2) · văn phòng</option><option value="1.375">Nhẹ (×1,375)</option><option value="1.55">Vừa (×1,55)</option></select><span class="hint">Buổi tập ghi riêng trong nhật ký, nên thường chọn mức ít vận động</span></label>
   <label>Cộng lại calo tập (%)<input id="iEB" type="number" inputmode="numeric" placeholder="50"></label>
-  <label>Chất béo (% năng lượng)<input id="iFp" type="number" inputmode="numeric" placeholder="25"></label>
   <label class="w">Tự đặt mục tiêu calo (kcal, tuỳ chọn)<input id="iKO" type="number" inputmode="numeric" placeholder="Để trống để app tự tính"></label>
 </div><p class="tip" id="iMsg">Thay đổi được lưu ngay trên máy này.</p></section>
 
