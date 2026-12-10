@@ -186,7 +186,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--food);outline-o
 <div class="seg" role="tablist" style="grid-template-columns:repeat(3,1fr)"><button id="sD" class="on">Món ăn</button><button id="sF">Thực phẩm</button><button id="sE">Bài tập</button></div>
 <label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Tìm: phở, cơm, chạy bộ…" autocomplete="off"></label>
 <div class="chips" id="chips"></div>
-<div class="ext" id="ext"><a href="https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an" target="_blank" rel="noopener">Tra món ăn · Viện Dinh dưỡng ↗</a><a href="https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham" target="_blank" rel="noopener">Tra thực phẩm · Viện Dinh dưỡng ↗</a><button id="addF">+ Thêm món tự nhập</button></div>
+<div class="ext" id="ext"><button id="addF">+ Thêm món tự nhập</button></div>
 <section class="card" style="padding:6px 18px 10px"><div id="lst"></div></section>
 <p class="tip" id="libNote"></p>
 </main>
@@ -389,7 +389,7 @@ function lib(){const isE=libMode==='e',src=libSrc();for(const [b,m] of [['sD','d
   const q=norm($('q').value.trim());const kg=kgNow();
   let items=src.filter(x=>(!libGroup||x.group===libGroup)&&(!q||norm(x.name+' '+(x.en||'')+' '+(x.code||'')+' '+x.group).includes(q)));
   if(!src.length){$('lst').innerHTML=`<p class="tip">${vLoad||(loaded?'Thư viện chưa có dữ liệu.':'Đang tải thư viện…')}</p>`;return}
-  if(!items.length){$('lst').innerHTML=`<p class="tip">Không tìm thấy “${esc($('q').value)}”. Thử tra trên trang Viện Dinh dưỡng, hoặc gửi ảnh, tên món cho Claude.</p>`;return}
+  if(!items.length){$('lst').innerHTML=`<p class="tip">Không tìm thấy “${esc($('q').value)}”. Dùng nút Thêm món tự nhập, hoặc gửi ảnh, tên món cho Claude.</p>`;return}
   const qn=q;items.sort((a,b)=>(qn?(norm(a.name).startsWith(qn)?0:1)-(norm(b.name).startsWith(qn)?0:1):0)||groups.indexOf(a.group)-groups.indexOf(b.group)||a.name.localeCompare(b.name,'vi'));
   const total=items.length;items=items.slice(0,libMax);
   let h=`<p class="tip" style="margin:6px 0 2px">${fmt(total)} kết quả${total>items.length?` · đang hiện ${fmt(items.length)}`:''}</p>`,cg=null;
@@ -404,8 +404,11 @@ function lib(){const isE=libMode==='e',src=libSrc();for(const [b,m] of [['sD','d
     :libMode==='f'?`${fmt(vF.length)} thực phẩm theo cơ sở dữ liệu thành phần thực phẩm của Viện Dinh dưỡng (tải ngày 10/12/2026), tính cho 100 g phần ăn được, thường là thực phẩm sống: cân trước khi chế biến. Thêm một số món chín theo USDA.`
     :`${exs.length} bài · MET theo 2024 Adult Compendium. Calo tính theo cân nặng ${fmt(kg,1)} kg.`}
 
-function sheet(html){$('shB').innerHTML=html;$('ov').classList.add('on');setTimeout(()=>$('shB').querySelector('input')?.focus({preventScroll:true}),300)}
-function closeSheet(){$('ov').classList.remove('on')}
+const isOpen=()=>$('ov').classList.contains('on');
+function sheet(html){$('shB').innerHTML=html;if(!isOpen()){$('ov').classList.add('on');history.pushState({sheet:1},'')}setTimeout(()=>$('shB').querySelector('input')?.focus({preventScroll:true}),300)}
+function hideSheet(){$('ov').classList.remove('on');document.activeElement?.blur?.()}
+function closeSheet(){if(!isOpen())return;if(history.state?.sheet)history.back();else hideSheet()}
+addEventListener('popstate',()=>{if(isOpen())hideSheet()});
 $('ov').onclick=e=>{if(e.target===$('ov'))closeSheet()};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const dayLbl=()=>sel===ymd(new Date())?'hôm nay':dm(sel);
@@ -448,7 +451,7 @@ function openEx(x){const kg=kgNow();
     if(ok){closeSheet();toast(`Đã thêm ${x.group} · −${fmt(n)} kcal`)}else $('go').disabled=false}}
 
 function openManual(){const q=$('q').value.trim();
-  sheet(`<h2 id="shT">Thêm món tự nhập</h2><p class="src">Nhập theo bảng của Viện Dinh dưỡng hoặc nhãn sản phẩm. Món sẽ lưu vào thư viện.</p>
+  sheet(`<h2 id="shT">Thêm món tự nhập</h2><p class="src">Dùng cho món chưa có trong thư viện: nhập theo nhãn sản phẩm hoặc nguồn khác. Món sẽ lưu vào thư viện.</p>
   <div class="fm" style="margin-top:14px">
   <label class="w">Tên món<input id="fN" value="${esc(q)}" placeholder="Ví dụ: Bún riêu cua"></label>
   <label>Tính theo<select id="fP"><option value="g">100 g</option><option value="s">1 suất</option></select></label>
@@ -460,7 +463,7 @@ function openManual(){const q=$('q').value.trim();
   <label>Bột đường (g)<input id="fC" type="number" inputmode="decimal"></label>
   <label>Xơ (g, nếu có)<input id="fX" type="number" inputmode="decimal"></label>
   <label>Nhóm<select id="fG">${[...new Set(['Món Việt',...foods.map(f=>f.group)])].map(g=>`<option>${esc(g)}</option>`).join('')}</select></label>
-  <label class="w">Nguồn<select id="fSrc"><option>Viện Dinh dưỡng (tra cứu trên viendinhduong.vn)</option><option>Nhãn sản phẩm</option><option>Khác</option></select></label>
+  <label class="w">Nguồn<select id="fSrc"><option>Nhãn sản phẩm</option><option>Viện Dinh dưỡng</option><option>Khác</option></select></label>
   <label class="w">Mã số trên trang Viện (nếu có)<input id="fCode" placeholder="VPF-000500"></label>
   </div><p class="tip" id="fChk"></p><button class="go" id="go">Lưu vào thư viện</button>`);
   const per=()=>$('fP').value==='s';$('fP').onchange=()=>{$('fSL').hidden=$('fWL').hidden=!per();chk()};
