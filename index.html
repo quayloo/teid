@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--food);outline-o
 .wnav{display:flex;gap:4px}
 .wnav button{width:40px;height:40px;border-radius:50%;background:var(--card);font-size:20px;line-height:1}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
-.strip[hidden],.wnav[hidden],#dsub[hidden]{display:none}
+header[hidden]{display:none}
 .dy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:16px;min-height:62px}
 .dy small{font-size:12px;color:var(--mut);font-weight:500}
 .dy b{font-size:17px;font-weight:700}
@@ -581,7 +581,7 @@ function chart2(){const s=$('c2'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
 function route(){const h=location.hash;const v=h==='#thu-vien'?'l':h==='#tien-do'?'p':h==='#ho-so'?'m':'t';
   $('v-today').hidden=v!=='t';$('v-lib').hidden=v!=='l';$('v-prog').hidden=v!=='p';$('v-me').hidden=v!=='m';
   $('tA').classList.toggle('on',v==='t');$('tL').classList.toggle('on',v==='l');$('tB').classList.toggle('on',v==='p');$('tM').classList.toggle('on',v==='m');
-  document.querySelector('header .strip').hidden=document.querySelector('header .wnav').hidden=$('dsub').hidden=v!=='t';
+  document.querySelector('header').hidden=v!=='t';
   strip();if(v==='l')lib();if(v==='p')prog();if(v==='m')meFill();scrollTo(0,0)}
 function render(){strip();today();if(location.hash==='#ho-so')meSum();if(location.hash==='#thu-vien')lib();if(location.hash==='#tien-do')prog()}
 
