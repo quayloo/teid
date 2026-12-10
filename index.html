@@ -121,7 +121,7 @@ header[hidden]{display:none}
 @keyframes emb2{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:1}100%{transform:translate(var(--x),-70px) scale(.3);opacity:0}}
 .stk.zero .bp,.stk.zero .big{animation:none}.stk.zero .em2{display:none}.stk.zero .bwv{filter:none}.stk.zero .big svg{filter:grayscale(1) opacity(.35)}
 .stk .big svg.sring{position:absolute;left:-3px;top:-3px;width:calc(100% + 6px);height:calc(100% + 6px);transform:rotate(-90deg);pointer-events:none}.stk .big svg.sring{filter:none}.sring .rt{fill:none;stroke:rgba(255,255,255,.22);stroke-width:3}.sring .rp{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .8s}
-.bfl{transform-origin:50% 90%}.smsg{font-size:13px;line-height:1.35;margin-top:4px;opacity:.92;font-weight:500}.stk.zero .smsg{color:var(--mut);opacity:1}
+.bfl{transform-origin:50% 90%}.smsg{font-size:13px;line-height:1.35;margin-top:4px;opacity:.92;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.stk.zero .smsg{color:var(--mut);opacity:1}
 .sbd{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:0;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.22)}.sbd[hidden]{display:none}
 .stk.t1 .bo,.stk.t1 .bm{animation-duration:6s}.stk.t1 .b1,.stk.t1 .b2{display:none}
 .stk.boom .bfl{animation:boom 1.3s cubic-bezier(.3,1.6,.5,1)}@keyframes boom{0%{transform:scale(1)}35%{transform:scale(1.4)}100%{transform:scale(1)}}
@@ -536,22 +536,36 @@ function bigFlame(t){const T=TIERS[t]||TIERS[2],i=T.o?t:2;let g=`<path class="bp
 const flameSm=t=>{const i=TIERS[t]?.o?t:2;return `<svg viewBox="0 0 56 56" overflow="visible"><path class="f3" fill="url(#tO${i})" d="M39.5 7.5c1.9 2.9 1.1 5.6-1 7-.6-2-1.7-3.2-3.2-3.6 2.1-.5 3.6-1.7 4.2-3.4z"/><path class="f1" fill="url(#tO${i})" d="M28 3c3 7-2 10-6 15C14 24 8 30 8 38c0 10.5 9 17 20 17s20-6.5 20-17c0-7-4-12-8-16 0 4-2 7-5 8 2-8-1-20-7-27z"/><path class="f2" fill="url(#tC${i})" d="M28 55c-6.5 0-11-4.5-11-10.5 0-5.5 4-9 7.5-13 1 3.5 3 5.5 5.5 5.7-.5-3.7 1-6.7 3-8.7 3.5 4 6 9 6 15 0 7-4.5 11.5-11 11.5z"/></svg>`};
 const EMX=[[-14,0],[10,.7],[-4,1.4],[16,2.1],[-18,2.5],[6,.35],[-10,1.05],[13,1.75],[-2,2.3],[18,.9],[-16,1.6],[3,2.7]];
 const embers=n=>EMX.slice(0,n).map(([x,t],i)=>`<i class="em2" style="--x:${x}px;animation-delay:${(t*4/3).toFixed(2)}s${i%2?';width:3px;height:3px':''}"></i>`).join('');
-// Một câu nhắc ngắn dưới số streak, chọn theo tình huống hôm nay (ưu tiên từ trên xuống).
-const TIPS=['Ăn đủ đạm mỗi bữa giúp no lâu hơn.','Cân 1–2 lần/tuần, xem xu hướng, đừng lo dao động từng ngày.','Ghi món ngay sau khi ăn, đỡ quên.','Ăn rau trước, cơm sau.','Đồ uống có đường cũng tính calo, nhớ ghi lại.','Đi nhậu thì ăn nhẹ các bữa khác trong ngày.','Ngủ đủ giấc giúp dễ kiểm soát cơn thèm ăn.'];
+// Câu nhắc dưới số streak: chọn theo tình trạng hôm nay; mỗi tình huống có nhiều câu, chọn cố định theo ngày (cả ngày giữ một câu).
+const MSG={
+ ok:['Xuất sắc! Hôm nay trọn vẹn rồi!','Đạt rồi! Ngọn lửa cháy to thêm một nấc.','Một ngày đẹp! Mai mình lại tiếp nhé.','Quá đỉnh! Giữ phong độ này nha.','Thêm +1! Kỷ luật đang thành thói quen.','Tuyệt vời! Cơ thể đang cảm ơn anh đó.'],
+ fail:['Chưa đạt thôi, mai mình gỡ lại nhé!','Vấp một chút, đứng dậy đi tiếp nào.','Hôm nay lỡ nhịp, mai bùng nổ lại!','Không sao, chặng đường còn dài mà.','Một ngày chưa đẹp không làm hỏng cả hành trình.'],
+ yOpen:['Hôm qua quên chốt rồi, chốt bù nhé!','Ơ, hôm qua chưa chốt kìa. Vào chốt nào!','Chốt bù hôm qua để giữ lửa nha.'],
+ yPen:['Hôm qua mất {n} ngày, hôm nay gỡ lại!','Trừ {n} ngày thôi, lấy lại ngay hôm nay!','Lửa nhỏ đi {n} ngày, thổi bùng lại nào!','Mất {n} ngày, nhưng tinh thần thì không!'],
+ lost:['Lỡ quá đà rồi, bữa sau nhẹ nhàng thôi.','Vui hết mình rồi, giờ uống nhiều nước nha!','Bữa nay hơi "căng", các bữa khác nhẹ lại nhé.','Không sao, mai mình lại vào guồng!'],
+ over:['Hơi quá {k} kcal, đi bộ một vòng nhé!','Vượt {k} kcal, tập thêm chút là ổn!','Lố {k} kcal rồi, bữa sau ăn nhẹ thôi.','Quá {k} kcal, vận động chút cho cân bằng!'],
+ late:['Ghi xong rồi thì chốt ngày nhé!','Cuối ngày rồi, bấm chốt để giữ lửa!','Đừng quên chốt ngày trước khi ngủ nha.','Chốt ngày thôi, lửa đang chờ đó!'],
+ zero:['Bắt đầu thôi! Đạt hôm nay để nhóm lửa.','Mỗi hành trình lớn bắt đầu từ ngày 1!','Nhóm lửa nào, hôm nay là ngày đầu tiên!','Ngày mới, cơ hội mới. Cháy lên nào!'],
+ near:['Còn {n} ngày nữa lên {t}, cố lên!','Sắp lên {t} rồi, chỉ {n} ngày nữa!','{n} ngày nữa thôi là {t}, bứt tốc nào!','Gần lắm rồi! {n} ngày nữa lên {t}.'],
+ morn:['Chào buổi sáng! Bữa sáng nhiều đạm nhé.','Ngày mới năng lượng, ăn sáng đủ chất nào!','Sáng nay ăn gì? Nhớ ghi lại nha.','Khởi động ngày mới thật tươi tắn nào!'],
+ move:['Chưa tập hôm nay, vận động 30 phút nhé!','Đi bộ, đạp xe hay chống đẩy đều được!','Cơ thể đang chờ được vận động đó!','Đổ chút mồ hôi cho ngày thêm vui nào!'],
+ low:['Còn {k} kcal, tối nay ăn nhẹ đủ đạm nhé.','Ngân sách còn {k} kcal, ưu tiên rau và đạm!','Còn {k} kcal thôi, chọn món khéo nha!'],
+ tip:['Ăn đủ đạm mỗi bữa giúp no lâu hơn.','Cân 1–2 lần/tuần, xem xu hướng thôi.','Ghi món ngay sau khi ăn, đỡ quên nha.','Ăn rau trước, cơm sau, no êm hơn.','Trà sữa, nước ngọt cũng tính calo đó!','Ngủ đủ giấc, bớt thèm ăn vặt đêm.','Uống đủ nước, tinh thần phơi phới!','Từng ngày nhỏ tạo nên thay đổi lớn!','Anh đang làm rất tốt, cứ thế mà tiến!','Kiên trì hôm nay, nhẹ nhõm ngày mai!']};
+const pick=(key,vars={})=>{const L=MSG[key],t0=ymd(new Date());let h=0;for(const c of t0+key)h=(h*31+c.charCodeAt(0))>>>0;return L[h%L.length].replace(/\{(\w)\}/g,(_,v)=>vars[v]??'')};
 function streakMsg(S,tr){const t0=ymd(new Date()),d=days[t0],t=tot(d),B=budget(t),st=dayStat(t0),h=new Date().getHours(),th=tierTh();
-  const y=new Date();y.setDate(y.getDate()-1);const yk=ymd(y),ys=dayStat(yk),pen=(SCM||scoreMap());const yPen=(pen.get(ymd(new Date(y.getTime()-864e5)))||0)-(pen.get(yk)||0);
-  if(d?.closed)return st==='ok'?'Hôm nay đã đạt. Giữ nhịp cho ngày mai!':'Hôm nay chưa đạt. Ngày mai làm lại, mỗi ngày đạt là +1.';
-  if(ys==='open')return 'Hôm qua chưa chốt. Chốt bù nếu đã ghi đủ.';
-  if(ys==='over'&&yPen>0)return `Hôm qua bị trừ ${yPen} ngày. Hôm nay lấy lại nhé!`;
-  if((d?.meals||[]).some(m=>m.lost))return 'Có bữa mất kiểm soát. Các bữa còn lại ăn nhẹ, uống nhiều nước.';
-  if(B&&t.kin>B)return `Đã vượt ${fmt(t.kin-B)} kcal. Tập thêm hoặc bữa sau ăn thật nhẹ.`;
-  if(h>=20&&t.n)return 'Ghi xong bữa cuối thì nhớ chốt ngày.';
-  if(!S)return 'Đạt mục tiêu hôm nay để nhóm lửa.';
-  const nx=th.find(x=>x>S);if(nx&&nx-S<=3&&tr<TIERS.length-1)return `Còn ${nx-S} ngày đạt nữa lên ${TIERS[tierOf(nx)].n}.`;
-  if(!t.n&&h<11)return 'Bắt đầu ngày mới bằng bữa sáng đủ đạm.';
-  if(!t.out&&h>=15)return `Chưa tập hôm nay. 30 phút đi bộ cũng góp vào mục tiêu ${fmt(+prof.exerciseKcalTarget||300)} kcal.`;
-  if(B&&t.kin&&B-t.kin<300)return `Còn ${fmt(B-t.kin)} kcal. Bữa tối nên ưu tiên đạm và rau.`;
-  return TIPS[(parse(t0).getDate()+S)%TIPS.length]}
+  const y=new Date();y.setDate(y.getDate()-1);const yk=ymd(y),ys=dayStat(yk),pm=(SCM||scoreMap()),yPen=(pm.get(ymd(new Date(y.getTime()-864e5)))||0)-(pm.get(yk)||0);
+  if(d?.closed)return pick(st==='ok'?'ok':'fail');
+  if(ys==='open')return pick('yOpen');
+  if(ys==='over'&&yPen>0)return pick('yPen',{n:yPen});
+  if((d?.meals||[]).some(m=>m.lost))return pick('lost');
+  if(B&&t.kin>B)return pick('over',{k:fmt(t.kin-B)});
+  if(h>=20&&t.n)return pick('late');
+  if(!S)return pick('zero');
+  const nx=th.find(x=>x>S);if(nx&&nx-S<=3&&tr<TIERS.length-1)return pick('near',{n:nx-S,t:TIERS[tierOf(nx)].n});
+  if(!t.n&&h<11)return pick('morn');
+  if(!t.out&&h>=15)return pick('move');
+  if(B&&t.kin&&B-t.kin<300)return pick('low',{k:fmt(B-t.kin)});
+  return pick('tip')}
 function strip(){SCM=null;const d=parse(sel),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const t=ymd(new Date()),s0=startK();let h='',wOk=0,wBad=0,wOpen=0;
   const monK=ymd(mon),sunK=ymd(new Date(mon.getTime()+6*864e5));
   // Dải ngày cuộn ngang: từ tuần trước ngày bắt đầu (tối đa 120 ngày trước) đến 2 tuần sau hôm nay; luôn chứa ngày đang chọn.
