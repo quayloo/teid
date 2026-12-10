@@ -252,6 +252,108 @@
    "src": "USDA FoodData Central (SR Legacy) (sống)",
    "state": "nhân, bỏ vỏ",
    "note": "Cân phần nhân, không tính vỏ."
+  },
+  {
+   "id": "ca-trung-ran",
+   "group": "Các món khác",
+   "name": "Cá trứng rán",
+   "en": "Fried capelin",
+   "kcal100": 170,
+   "p100": 18.7,
+   "f100": 10.6,
+   "c100": 0.0,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín, phần ăn được",
+   "serving": {
+    "label": "2 con",
+    "g": 54
+   },
+   "note": "Công thức ước tính: cá 50 g (dùng số liệu cá nục tươi) + dầu 4 g. Cá trứng chưa có trong dữ liệu Viện Dinh dưỡng nên tạm dùng cá nục."
+  },
+  {
+   "id": "trung-duc-thit-ran",
+   "group": "Các món khác",
+   "name": "Trứng đúc thịt rán",
+   "en": "Pork omelette",
+   "kcal100": 181,
+   "p100": 13.2,
+   "f100": 13.7,
+   "c100": 1.2,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín, phần ăn được",
+   "serving": {
+    "label": "1 miếng",
+    "g": 75
+   },
+   "note": "Công thức ước tính: trứng gà 50 g + thịt lợn nạc vai 20 g + dầu 5 g."
+  },
+  {
+   "id": "thit-bo-kho-100g",
+   "group": "Các món khác",
+   "name": "Thịt bò kho (thịt và nước kho)",
+   "en": "Braised beef",
+   "kcal100": 222,
+   "p100": 25.8,
+   "f100": 11.3,
+   "c100": 4.4,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín, phần ăn được",
+   "serving": {
+    "label": "3–4 miếng",
+    "g": 45
+   },
+   "note": "Công thức ước tính: thịt bò loại I 55 g sống (~40 g chín) + mỡ 3 g + nước kho."
+  },
+  {
+   "id": "dau-phu-ran-100g",
+   "group": "Các món khác",
+   "name": "Đậu phụ rán",
+   "en": "Fried tofu",
+   "kcal100": 151,
+   "p100": 10.1,
+   "f100": 11.7,
+   "c100": 1.1,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín, phần ăn được",
+   "serving": {
+    "label": "2 miếng",
+    "g": 75
+   },
+   "note": "Công thức ước tính: đậu phụ 70 g + dầu hút 5 g."
+  },
+  {
+   "id": "rau-bi-xao",
+   "group": "Các món khác",
+   "name": "Rau bí xào",
+   "en": "Stir-fried pumpkin shoots",
+   "kcal100": 64,
+   "p100": 2.8,
+   "f100": 4.4,
+   "c100": 3.4,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín, phần ăn được",
+   "serving": {
+    "label": "1 đĩa nhỏ",
+    "g": 94
+   },
+   "note": "Công thức ước tính: rau bí 90 g + dầu 4 g."
+  },
+  {
+   "id": "dau-ca-nau-dua",
+   "group": "Các món khác",
+   "name": "Đầu cá nấu dưa (phần ăn được)",
+   "en": "Fish head with pickled greens",
+   "kcal100": 91,
+   "p100": 9.4,
+   "f100": 5.2,
+   "c100": 1.9,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín, phần ăn được",
+   "serving": {
+    "label": "1 bát nhỏ",
+    "g": 93
+   },
+   "note": "Công thức ước tính: thịt cá chép 50 g + dưa cải bẹ 40 g + mỡ 3 g. Cân phần ăn được, không tính xương."
   }
  ]
 }
