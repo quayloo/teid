@@ -20,6 +20,18 @@
    "id": "com-trang"
   },
   {
+   "id": "com-te-chin",
+   "group": "Cơm & tinh bột",
+   "name": "Cơm tẻ (chín)",
+   "en": "Cooked white rice",
+   "kcal100": 180.1,
+   "p100": 4.1,
+   "f100": 0.5,
+   "c100": 39.7,
+   "src": "Viện Dinh dưỡng · cơm tẻ trong món cơm suất",
+   "state": "chín"
+  },
+  {
    "group": "Thịt",
    "name": "Ức gà không da (chín)",
    "kcal100": 165,
