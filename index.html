@@ -492,6 +492,9 @@ svg text{font:12px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
 .cbt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cbt #cSave{background:var(--soft);color:var(--ink)}
 .sh .srch{min-height:40px;border-radius:12px}.sh .srch input{min-height:38px}
 .cr{min-height:44px;grid-template-columns:minmax(0,1fr) 76px 28px}.cr .cg input{height:34px;border-radius:10px;font-size:16px}.cx{width:28px;height:34px}.ri{min-height:42px;padding:6px 0;font-size:14px}
+.stp{display:grid;grid-template-columns:34px 92px 34px;align-items:center;background:var(--soft);border-radius:12px;height:36px;flex:none}.stp button{height:36px;font-size:18px;color:var(--ink)}
+.stp .in input{height:36px;width:100%;border:0;background:var(--card);border-radius:9px;text-align:center;font-size:16px;font-weight:700;color:var(--ink);padding:0 30px 0 4px;-moz-appearance:textfield}.stp .in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.stp .in i{right:8px;font-size:12px}
+.qhd .seg2{height:36px}.qhd .seg2 button{padding:0 12px}
 </style>
 <div class="ov" id="ov"><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><div id="shB"></div></div></div>
 <div class="toast" id="toast"></div>
@@ -723,13 +726,12 @@ function openFood(x,gm,slot0,tm0){if(gm&&!(x.portion&&x.portionG))gm=false;const
   const qc=gm?[.5,1,1.5].map(r=>Math.round(W*r)):por?[0.5,1,1.5,2]:[...(x.serving?[x.serving.g]:[]),50,100,150,200].filter((v,i,a)=>a.indexOf(v)===i);
   const tpH=x.tp?`<details class="tpx"><summary>Thành phần 1 ${esc(x.portionLabel||'suất')}${x._C&&x.adj?' (đã chỉnh)':''} · ${fmt(W)} g${x.code||x.custom||x._C?'<button class="tpe" id="adj">Chỉnh</button>':''}</summary><ul>${x.tp.map(t=>`<li><span>${esc(t[0])}</span><b class="num">${fmt(t[1],1)} ${t[2]==='ml'?'ml':'g'}</b></li>`).join('')}</ul></details>`:'';
 
-  const segH=x.portion&&W?`<div class="seg2 um" id="uM"><button data-m="s"${gm?'':' class="on"'}>Theo ${esc(x.portionLabel||'suất')}</button><button data-m="g"${gm?' class="on"':''}>Theo gram</button></div>`:'';
+  const segH=x.portion&&W?`<div class="seg2 um" id="uM"><button data-m="s"${gm?'':' class="on"'}>${esc((x.portionLabel||'suất').replace(/^./,c=>c.toUpperCase()))}</button><button data-m="g"${gm?' class="on"':''}>Gram</button></div>`:'';
   const foot=`<p class="sfoot">${esc(x.src)}${x.code?' · '+esc(x.code):''}${x.region?' · '+esc(x.region):''}${x.state?' · '+esc(x.state):''}${x.na100!=null||x.naPortion!=null?` · natri ${fmt(x.portion?x.naPortion:x.na100,0)} mg/${x.portion?'suất':'100 g'}`:''}${x.note?'<br>'+esc(x.note):''}</p>`;
   sheet(`<h2 id="shT">${esc(x.name)}</h2>${x.warn?`<p class="tip" style="margin-top:4px;color:var(--coral)">Số liệu nguồn lệch: năng lượng không khớp đạm, béo, bột đường.</p>`:''}
   <div class="r4"><div class="k"><b class="num" id="rk">0</b><span>kcal</span></div><div><b class="num" id="rp">–</b><span>đạm g</span></div><div><b class="num" id="rf">–</b><span>béo g</span></div><div><b class="num" id="rc">–</b><span>bột đường g</span></div></div>
-  ${tpH}<div class="qhd"><p class="lbl">${por?'Số '+esc(x.portionLabel||'suất'):'Khối lượng (gram)'}</p>${segH}</div>
-  <div class="qty"><button id="qm" aria-label="Giảm">−</button><input id="qv" type="number" inputmode="decimal" min="0" step="${por?0.5:5}" value="${base}"><button id="qp" aria-label="Tăng">+</button></div>
-  <div class="chips">${qc.map((v,i)=>`<button class="chip" data-q="${v}">${gm?['½','1','1½'][i]+' '+esc(x.portionLabel||'suất')+' · '+fmt(v)+' g':por?fmt(v,1)+' '+esc(x.portionLabel||'suất'):(x.serving&&v===x.serving.g?esc(x.serving.label)+' · ':'')+v+' g'}</button>`).join('')}</div>
+  ${tpH}<div class="qhd">${segH||`<p class="lbl">Khối lượng</p>`}<div class="stp"><button id="qm" aria-label="Giảm">−</button><span class="in"><input id="qv" type="number" inputmode="decimal" min="0" step="${por?0.5:5}" value="${base}" aria-label="${por?'Số '+esc(x.portionLabel||'suất'):'Khối lượng'}"><i>${por?esc(x.portionLabel||'suất'):'g'}</i></span><button id="qp" aria-label="Tăng">+</button></div></div>
+  <div class="chips">${qc.map((v,i)=>`<button class="chip" data-q="${v}">${gm?fmt(v)+' g':por?fmt(v,1)+' '+esc(x.portionLabel||'suất'):(x.serving&&v===x.serving.g?esc(x.serving.label)+' · ':'')+v+' g'}</button>`).join('')}</div>
   <p class="lbl">Bữa và giờ ăn</p><div class="slr"><div class="chips" id="sl">${SLOTS.map(s=>`<button class="chip${s===slot?' on':''}" data-s="${s}">${s==='Phụ'?'Phụ':s}</button>`).join('')}</div><input id="tm" type="time" aria-label="Giờ ăn" value="${tm0||pendTime||slotTime(slot)}"></div>
   <button class="go" id="go">Thêm vào ${dayLbl()}</button>${foot}`,!!slot0);let tmEdited=!!tm0;
   if($('adj'))$('adj').onclick=e=>{e.preventDefault();e.stopPropagation();openCompose(x,slot,tmEdited?$('tm').value:'')};$('tm').oninput=()=>tmEdited=true;
