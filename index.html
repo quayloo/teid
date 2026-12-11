@@ -141,7 +141,7 @@ header[hidden]{display:none}
 .stk[hidden]{display:none}
 .dy.sel{background:var(--moss);color:#fff;opacity:1}.dy.sel small{color:#cfe0d6}
 .dy.tod:not(.sel) b{color:var(--food)}
-#v-today{touch-action:pan-y}#v-today.swp{transition:transform .26s cubic-bezier(.45,0,.55,1),opacity .26s cubic-bezier(.45,0,.55,1)}
+#v-today{touch-action:pan-y}#v-today.mv>:not(#stk,style){transform:translateX(var(--sx,0px));opacity:var(--so,1)}#v-today.swp>:not(#stk,style){transition:transform .26s cubic-bezier(.45,0,.55,1),opacity .26s cubic-bezier(.45,0,.55,1)}
 </style>
 <header>
   <div class="bar"><div><h1 id="ttl">Hôm nay</h1></div>
@@ -996,11 +996,11 @@ function route(){const h=location.hash;const v=h==='#thu-vien'?'l':(h==='#tien-d
 function render(){strip();today();if(!$('v-prog').hidden){prog();wCard();if(meOpen)meSum()}if(location.hash==='#thu-vien')lib()}
 
 $('strip').onclick=e=>{const b=e.target.closest('[data-k]');if(b){sel=b.dataset.k;render()}};
-// Vuốt ngang trên trang chính để chuyển ngày: sang phải = ngày trước, sang trái = ngày sau (tối đa 14 ngày sau hôm nay, như dải ngày).
+// Vuốt ngang trên trang chính để chuyển ngày (thẻ streak đứng yên, chỉ nội dung ngày trượt): sang phải = ngày trước, sang trái = ngày sau (tối đa 14 ngày sau hôm nay, như dải ngày).
 // Chỉ nhận khi cử chỉ rõ ràng nằm ngang (|dx| > 1,5·|dy|) để không lẫn với cuộn dọc.
 {const V=$('v-today'),RM=matchMedia('(prefers-reduced-motion: reduce)');let x0=0,y0=0,ax='',dx=0;
  const shift=n=>{const d=parse(sel);d.setDate(d.getDate()+n);const k=ymd(d),mx=new Date();mx.setDate(mx.getDate()+14);return k>ymd(mx)?'':k};
- const put=(x,o,tr)=>{V.classList.toggle('swp',!!tr);V.style.transform=x?`translateX(${x}px)`:'';V.style.opacity=o==null?'':o};
+ const put=(x,o,tr)=>{V.classList.toggle('swp',!!tr);V.style.setProperty('--sx',(x||0)+'px');V.style.setProperty('--so',o==null?1:o);if(x||o!=null)V.classList.add('mv');else if(!tr)V.classList.remove('mv')};
  V.addEventListener('touchstart',e=>{ax='';dx=0;if(e.touches.length!==1||e.target.closest('input,textarea,select,.chips'))return ax='x-';x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  V.addEventListener('touchmove',e=>{if(ax==='x-'||ax==='y')return;const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
   if(!ax){if(Math.abs(mx)<10&&Math.abs(my)<10)return;ax=Math.abs(mx)>Math.abs(my)*1.5?'x':'y';if(ax==='y')return}
@@ -1009,7 +1009,7 @@ $('strip').onclick=e=>{const b=e.target.closest('[data-k]');if(b){sel=b.dataset.
   if(!k||RM.matches){put(0,null,!RM.matches);if(k){sel=k;render()}return}
   put(dir*60,0,true);setTimeout(()=>{sel=k;render();put(-dir*60,0,false);requestAnimationFrame(()=>requestAnimationFrame(()=>put(0,null,true)))},200)};
  V.addEventListener('touchend',end);V.addEventListener('touchcancel',end);
- V.addEventListener('transitionend',()=>{if(!V.style.transform)V.classList.remove('swp')})}
+ V.addEventListener('transitionend',()=>{if(V.style.getPropertyValue('--sx')==='0px'&&ax!=='x')V.classList.remove('swp','mv')})}
 $('meals').onclick=e=>{const lb=e.target.closest('[data-lost]');if(lb){e.stopPropagation();const i=+lb.dataset.lost;save(d=>{const m=d.meals[i];if(!m)return;m.lost=!m.lost;if(!m.lost){delete m.lost;if(!(m.items||[]).length)d.meals.splice(i,1)}}).then(ok=>ok&&toast(days[sel]?.meals?.[i]?.lost?'Đã đánh dấu mất kiểm soát':'Đã bỏ đánh dấu'));return}
   const x=e.target.closest('[data-del]');if(x){e.stopPropagation();if(x.classList.contains('arm'))del(x.dataset.del);else{x.classList.add('arm');x.textContent='Xoá?';setTimeout(()=>{x.classList.remove('arm');x.textContent='✕'},3000)}return}
   const a=e.target.closest('[data-add]');if(a){pendSlot=a.dataset.add;pendTime=a.dataset.t||'';libMode='a';$('q').value='';libKind='';libGroup='';openSub('#thu-vien');return}
