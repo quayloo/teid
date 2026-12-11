@@ -754,7 +754,8 @@ function openFood(x,gm,slot0,tm0){if(gm&&!(x.portion&&x.portionG))gm=false;const
 // của thực phẩm tương ứng (đạm/kcal...) rồi nhân với kcal dòng. Dòng không có năng lượng riêng hoặc dòng thêm mới: tính theo số liệu
 // 100 g của thực phẩm tương ứng do người dùng chọn. Dòng bị sửa mà chưa có thực phẩm tương ứng thì chưa tính được, không cho lưu.
 let C=null,pickBase=false;
-const refFoods=()=>[...vF,...foods.filter(x=>!x.portion&&x.kcal100!=null)];
+let uF=[];
+const refFoods=()=>[...vF,...uF,...foods.filter(x=>!x.portion&&x.kcal100!=null)];
 // Món một thành phần dùng làm thực phẩm tương ứng: quy về 100 g theo khối lượng món.
 const dRef=d=>{const z=v=>v==null?null:v/d.portionG*100;return{id:d.id,name:d.name+' (món)',kcal100:z(d.kcalPortion),p100:z(d.pPortion),f100:z(d.fPortion),c100:z(d.cPortion)}};
 const refById=id=>{if(!id)return null;const f=refFoods().find(f=>f.id===id);if(f)return f;if(id.startsWith('vd-')){const d=vD.find(z=>z.id===id);if(d&&d.portionG>0)return dRef(d)}return null};
@@ -1029,7 +1030,7 @@ render();route();
 (async()=>{try{const [a,b]=await Promise.all(['data/vdd-thuc-pham.json','data/vdd-mon-an.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})));
   vF=a.items.map(o=>({id:'vf-'+o.c,code:o.c,name:o.n,en:o.en,group:o.g,kcal100:o.k,p100:o.p,f100:o.f,c100:o.cb,fib100:o.x,na100:o.na,warn:o.w,state:'100 g phần ăn được',src:'Viện Dinh dưỡng · CSDL thành phần thực phẩm'}));
   vD=b.items.map(o=>({id:'vd-'+o.c,code:o.c,name:o.n,en:o.en,group:o.g,region:o.r,portion:true,portionLabel:'suất',kcalPortion:o.k,pPortion:o.p,fPortion:o.f,cPortion:o.cb,naPortion:o.na,warn:o.w,state:'món',src:'Viện Dinh dưỡng · CSDL món ăn',tp:o.tp,portionG:o.wt||undefined,note:''}));
-  fetch('data/ghep-thanh-phan.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{gMap=j.map||{}}).catch(()=>{});
+  fetch('data/ghep-thanh-phan.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{gMap=j.map||{};uF=(j.foods||[]).map(o=>({id:o.id,name:o.n+' (USDA)',en:o.en,kcal100:o.k,p100:o.p,f100:o.f,c100:o.cb,fib100:o.x,na100:o.na,src:'USDA FoodData Central · '+o.ds+' · FDC '+o.fdc}))}).catch(()=>{});
   if(location.hash==='#thu-vien')lib()}catch(e){vLoad='Không tải được dữ liệu Viện Dinh dưỡng: '+(e?.message||e);if(location.hash==='#thu-vien')lib()}})();
 
 const KEY='teid-data-v1';
