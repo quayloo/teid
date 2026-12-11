@@ -133,7 +133,7 @@ header[hidden]{display:none}
 .stk .n small{font-size:15px;font-weight:700;letter-spacing:0;margin-left:6px}
 .stk p{font-size:12px;opacity:.9;margin-top:4px;position:relative;z-index:1}
 .stk>div{position:relative;z-index:1}
-.stk{cursor:pointer;grid-template-columns:auto minmax(0,1fr) auto}.stk .go2{position:relative;z-index:1;font-size:26px;line-height:1;opacity:.85;padding-left:2px}.stk:active{transform:scale(.99)}
+.stk{cursor:pointer;grid-template-columns:auto minmax(0,1fr) auto}.stk .chev{position:relative;z-index:1;font-size:26px;line-height:1;opacity:.85;padding-left:2px;color:inherit}.stk:active{transform:scale(.99)}
 .cls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
 .cls b{font-size:15px}.cls p{font-size:13px;color:var(--mut);margin-top:2px}
 .cls button{min-height:44px;padding:0 16px;border-radius:14px;background:var(--moss);color:#fff;font-weight:700;font-size:14px}
@@ -141,6 +141,7 @@ header[hidden]{display:none}
 .stk[hidden]{display:none}
 .dy.sel{background:var(--moss);color:#fff;opacity:1}.dy.sel small{color:#cfe0d6}
 .dy.tod:not(.sel) b{color:var(--food)}
+#v-today{touch-action:pan-y}#v-today.swp{transition:transform .26s cubic-bezier(.45,0,.55,1),opacity .26s cubic-bezier(.45,0,.55,1)}
 </style>
 <header>
   <div class="bar"><div><h1 id="ttl">Hôm nay</h1></div>
@@ -642,7 +643,7 @@ function strip(){SCM=null;const d=parse(sel),mon=new Date(d);mon.setDate(d.getDa
   const S=streak(),e=$('stk'),wl=t>=monK&&t<=sunK?'Tuần này':`Tuần ${dm(monK)}–${dm(sunK)}`;
   e.hidden=!prof.kcalTarget||!s0;e.classList.toggle('zero',!S);
   const tr=tierOf(S),T=TIERS[tr],th=tierTh(),PP=planDays();
-  if(e.dataset.tier!==String(tr)){e.innerHTML=`<span class="big" style="--sp:${T.sp||1};--gl:${T.gl||'transparent'};--ec:${T.ec||'#ffe08a'}"><svg class="sring" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" class="rt"/><circle cx="48" cy="48" r="44" class="rp" id="stkR"/></svg>${bigFlame(tr)}${embers(T.em||0)}</span><div><div class="n num"><span id="stkN"></span><small>ngày streak</small></div><p class="smsg" id="stkM"></p></div>${T.st?'<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.6 5.6 4.4 9.4 11 11-6.6 1.6-10.4 5.4-11 11-.6-5.6-4.4-9.4-11-11 6.6-1.6 10.4-5.4 11-11z"/></svg>':''}<span class="go2" aria-hidden="true">›</span>`;e.dataset.tier=tr}
+  if(e.dataset.tier!==String(tr)){e.innerHTML=`<span class="big" style="--sp:${T.sp||1};--gl:${T.gl||'transparent'};--ec:${T.ec||'#ffe08a'}"><svg class="sring" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" class="rt"/><circle cx="48" cy="48" r="44" class="rp" id="stkR"/></svg>${bigFlame(tr)}${embers(T.em||0)}</span><div><div class="n num"><span id="stkN"></span><small>ngày streak</small></div><p class="smsg" id="stkM"></p></div>${T.st?'<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.6 5.6 4.4 9.4 11 11-6.6 1.6-10.4 5.4-11 11-.6-5.6-4.4-9.4-11-11 6.6-1.6 10.4-5.4 11-11z"/></svg>':''}<span class="chev" aria-hidden="true">›</span>`;e.dataset.tier=tr}
   e.style.background=T.bg?`radial-gradient(120% 140% at 0% 0%,${T.bg[0]} 0%,${T.bg[1]} 45%,${T.bg[2]} 100%)`:'';e.classList.toggle('t1',tr===1);
   {const lo=tr?th[tr-1]:0,hi=tr<th.length?th[tr]:(PP||lo),C=2*Math.PI*44,pr=tr===0?0:hi>lo?Math.min(1,(S-lo+1)/(hi-lo+1)):1;const r=$('stkR');r.setAttribute('stroke-dasharray',C.toFixed(1));r.setAttribute('stroke-dashoffset',(C*(1-pr)).toFixed(1));$('stkR').parentNode.style.display=tr?'':'none'}
   $('stkN').textContent=S;$('stkM').textContent=streakMsg(S,tr);
@@ -995,6 +996,20 @@ function route(){const h=location.hash;const v=h==='#thu-vien'?'l':(h==='#tien-d
 function render(){strip();today();if(!$('v-prog').hidden){prog();wCard();if(meOpen)meSum()}if(location.hash==='#thu-vien')lib()}
 
 $('strip').onclick=e=>{const b=e.target.closest('[data-k]');if(b){sel=b.dataset.k;render()}};
+// Vuốt ngang trên trang chính để chuyển ngày: sang phải = ngày trước, sang trái = ngày sau (tối đa 14 ngày sau hôm nay, như dải ngày).
+// Chỉ nhận khi cử chỉ rõ ràng nằm ngang (|dx| > 1,5·|dy|) để không lẫn với cuộn dọc.
+{const V=$('v-today'),RM=matchMedia('(prefers-reduced-motion: reduce)');let x0=0,y0=0,ax='',dx=0;
+ const shift=n=>{const d=parse(sel);d.setDate(d.getDate()+n);const k=ymd(d),mx=new Date();mx.setDate(mx.getDate()+14);return k>ymd(mx)?'':k};
+ const put=(x,o,tr)=>{V.classList.toggle('swp',!!tr);V.style.transform=x?`translateX(${x}px)`:'';V.style.opacity=o==null?'':o};
+ V.addEventListener('touchstart',e=>{ax='';dx=0;if(e.touches.length!==1||e.target.closest('input,textarea,select,.chips'))return ax='x-';x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ V.addEventListener('touchmove',e=>{if(ax==='x-'||ax==='y')return;const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+  if(!ax){if(Math.abs(mx)<10&&Math.abs(my)<10)return;ax=Math.abs(mx)>Math.abs(my)*1.5?'x':'y';if(ax==='y')return}
+  dx=mx;const can=shift(dx>0?-1:1);put(RM.matches?0:dx*(can?.35:.12),RM.matches?'':1-Math.min(Math.abs(dx)/900,.3))},{passive:true});
+ const end=()=>{if(ax!=='x'){ax='';return}ax='';const k=Math.abs(dx)>60?shift(dx>0?-1:1):'',dir=dx>0?1:-1;
+  if(!k||RM.matches){put(0,null,!RM.matches);if(k){sel=k;render()}return}
+  put(dir*60,0,true);setTimeout(()=>{sel=k;render();put(-dir*60,0,false);requestAnimationFrame(()=>requestAnimationFrame(()=>put(0,null,true)))},200)};
+ V.addEventListener('touchend',end);V.addEventListener('touchcancel',end);
+ V.addEventListener('transitionend',()=>{if(!V.style.transform)V.classList.remove('swp')})}
 $('meals').onclick=e=>{const lb=e.target.closest('[data-lost]');if(lb){e.stopPropagation();const i=+lb.dataset.lost;save(d=>{const m=d.meals[i];if(!m)return;m.lost=!m.lost;if(!m.lost){delete m.lost;if(!(m.items||[]).length)d.meals.splice(i,1)}}).then(ok=>ok&&toast(days[sel]?.meals?.[i]?.lost?'Đã đánh dấu mất kiểm soát':'Đã bỏ đánh dấu'));return}
   const x=e.target.closest('[data-del]');if(x){e.stopPropagation();if(x.classList.contains('arm'))del(x.dataset.del);else{x.classList.add('arm');x.textContent='Xoá?';setTimeout(()=>{x.classList.remove('arm');x.textContent='✕'},3000)}return}
   const a=e.target.closest('[data-add]');if(a){pendSlot=a.dataset.add;pendTime=a.dataset.t||'';libMode='a';$('q').value='';libKind='';libGroup='';openSub('#thu-vien');return}
