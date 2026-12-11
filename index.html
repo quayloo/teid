@@ -755,8 +755,15 @@ function openFood(x,gm,slot0,tm0){if(gm&&!(x.portion&&x.portionG))gm=false;const
 // 100 g của thực phẩm tương ứng do người dùng chọn. Dòng bị sửa mà chưa có thực phẩm tương ứng thì chưa tính được, không cho lưu.
 let C=null,pickBase=false;
 const refFoods=()=>[...vF,...foods.filter(x=>!x.portion&&x.kcal100!=null)];
-const refById=id=>id?refFoods().find(f=>f.id===id)||null:null;
-const autoRef=n=>{const m=(store.ingMap||{})[norm(n)];if(m&&refById(m))return m;const k=norm(n);const f=refFoods().find(f=>norm(f.name)===k);return f?f.id:null};
+// Món một thành phần dùng làm thực phẩm tương ứng: quy về 100 g theo khối lượng món.
+const dRef=d=>{const z=v=>v==null?null:v/d.portionG*100;return{id:d.id,name:d.name+' (món)',kcal100:z(d.kcalPortion),p100:z(d.pPortion),f100:z(d.fPortion),c100:z(d.cPortion)}};
+const refById=id=>{if(!id)return null;const f=refFoods().find(f=>f.id===id);if(f)return f;if(id.startsWith('vd-')){const d=vD.find(z=>z.id===id);if(d&&d.portionG>0)return dRef(d)}return null};
+// Khoá tên thành phần: giữ dấu (tránh nhầm Mỡ/Mơ, Đậu đũa/Dầu dừa).
+const ik=s=>String(s||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
+let gMap={};
+// Thứ tự: người dùng đã chọn → bảng ghép sẵn ([id,1] chỉ dùng khi dòng có kcal Viện) → trùng tên → chính món một thành phần.
+const autoRef=(n,hk,self)=>{const k=ik(n),m=(store.ingMap||{})[k];if(m&&refById(m))return m;const g=gMap[k];if(g){const id=Array.isArray(g)?(hk?g[0]:null):g;if(id&&refById(id))return id}
+  const f=refFoods().find(f=>ik(f.name)===k);if(f)return f.id;return self&&refById(self)?self:null};
 const r1=z=>Math.round(z*10)/10;
 // Giá trị dinh dưỡng của một dòng ở khối lượng g. null = chưa tính được.
 function rowNut(r,g){if(!g)return{k:0,p:0,f:0,c:0};const ref=refById(r.ref);
@@ -774,11 +781,11 @@ function openCompose(x,slot,tm){const keep=()=>{C.slot=slot;C.time=tm};if(x._C){
   if(x.custom){const b=allFoods().find(z=>z.id===x.base);if(!b){toast('Không còn món gốc trong thư viện, không chỉnh được');return}
     C={base:b,rows:x.rows.map(r=>({...r,del:!r.g&&r.g0>0,g:!r.g&&r.g0>0?r.g0:r.g})),editId:x.id,name:x.name};keep();return drawC()}
   if(!x.tp){toast('Món này chưa có định lượng thành phần');return}
-  C={base:x,rows:x.tp.map(t=>({n:t[0],g:+t[1],g0:+t[1],u:t[2],k0:t[3]??null,ref:autoRef(t[0])})),editId:null,name:''};keep();drawC()}
+  C={base:x,rows:x.tp.map(t=>({n:t[0],g:+t[1],g0:+t[1],u:t[2],k0:t[3]??null,ref:autoRef(t[0],t[3]!=null,x.tp.length===1?x.id:null)})),editId:null,name:''};keep();drawC()}
 const BK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 // Dòng thành phần: tên, ô gam, nút bỏ. Chỉ hiện dòng phụ khi dòng đã sửa (thực phẩm tương ứng, hoặc nhắc chọn).
 function cRowH(r,i){const g=+r.g||0,ch=g!==r.g0,ref=refById(r.ref);
-  const sub=ch?(ref?(norm(ref.name)===norm(r.n)?'':`<button class="crf" data-rf="${i}">theo ${esc(ref.name)}</button>`):`<button class="crf miss" data-rf="${i}">Chọn thực phẩm tương ứng</button>`):'';
+  const sub=ch?(ref?(ik(ref.name)===ik(r.n)?'':`<button class="crf" data-rf="${i}">theo ${esc(ref.name)}</button>`):`<button class="crf miss" data-rf="${i}">Chọn thực phẩm tương ứng</button>`):'';
   return `<div class="cr"><div class="cn"><b>${esc(r.n)}</b>${sub}</div><span class="in cg"><input data-g="${i}" type="number" inputmode="decimal" min="0" value="${r.g===''?'':r.g}" aria-label="${esc(r.n)}"><i>${r.u==='ml'?'ml':'g'}</i></span><button class="cx" data-rm="${i}" aria-label="Bỏ ${esc(r.n)}"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`}
 const cDelH=()=>{const L=C.rows.map((r,i)=>[r,i]).filter(([r])=>r.del);return L.length?`<p class="lbl">Đã bỏ</p><div class="chips">${L.map(([r,i])=>`<button class="chip cdl${refById(r.ref)?'':' miss'}" data-rs="${i}">${esc(r.n)} <span aria-hidden="true">↺</span></button>`).join('')}</div>`:''};
 function drawC(){const b=C.base,ed=C.editId;
@@ -831,7 +838,7 @@ function openRef(i){const r=i>=0?C.rows[i]:null,src=refFoods();
     $('rl').innerHTML=L.length?L.map(({f})=>`<button class="ri${r&&f.id===r.ref?' on':''}" data-rid="${esc(f.id)}"><span>${esc(f.name)}</span><b class="num">${fmt(f.kcal100)}<small> kcal</small></b></button>`).join(''):`<p class="tip">Không tìm thấy.</p>`};
   draw();$('rq').oninput=draw;$('rq').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};$('rl').addEventListener('touchstart',()=>$('rq').blur(),{passive:true});
   $('rl').onclick=e=>{const b=e.target.closest('[data-rid]');if(!b)return;const id=b.dataset.rid;
-    if(r){r.ref=id;store.ingMap={...(store.ingMap||{}),[norm(r.n)]:id};persist();for(const z of C.rows)if(!z.ref&&norm(z.n)===norm(r.n))z.ref=id}
+    if(r){r.ref=id;store.ingMap={...(store.ingMap||{}),[ik(r.n)]:id};persist();for(const z of C.rows)if(!z.ref&&ik(z.n)===ik(r.n))z.ref=id}
     else{const f=refById(id);C.rows.push({n:f.name,g:'',g0:0,u:'g',k0:null,ref:id})}
     drawC();if(!r)setTimeout(()=>{const ins=$('cRows').querySelectorAll('input[data-g]');ins[ins.length-1]?.focus()},320)};
   $('rB').onclick=drawC}
@@ -1022,6 +1029,7 @@ render();route();
 (async()=>{try{const [a,b]=await Promise.all(['data/vdd-thuc-pham.json','data/vdd-mon-an.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})));
   vF=a.items.map(o=>({id:'vf-'+o.c,code:o.c,name:o.n,en:o.en,group:o.g,kcal100:o.k,p100:o.p,f100:o.f,c100:o.cb,fib100:o.x,na100:o.na,warn:o.w,state:'100 g phần ăn được',src:'Viện Dinh dưỡng · CSDL thành phần thực phẩm'}));
   vD=b.items.map(o=>({id:'vd-'+o.c,code:o.c,name:o.n,en:o.en,group:o.g,region:o.r,portion:true,portionLabel:'suất',kcalPortion:o.k,pPortion:o.p,fPortion:o.f,cPortion:o.cb,naPortion:o.na,warn:o.w,state:'món',src:'Viện Dinh dưỡng · CSDL món ăn',tp:o.tp,portionG:o.wt||undefined,note:''}));
+  fetch('data/ghep-thanh-phan.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{gMap=j.map||{}}).catch(()=>{});
   if(location.hash==='#thu-vien')lib()}catch(e){vLoad='Không tải được dữ liệu Viện Dinh dưỡng: '+(e?.message||e);if(location.hash==='#thu-vien')lib()}})();
 
 const KEY='teid-data-v1';
