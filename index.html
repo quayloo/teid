@@ -331,7 +331,7 @@ header{padding-bottom:calc(var(--g)*.5)}.bar{height:clamp(44px,5.6dvh,48px)}.str
 <div class="ltop"><button class="bk" id="lBk" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1 id="libT">Thêm món</h1><p id="lS"></p></div></div>
 <label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Tìm món, thực phẩm, đồ uống…" autocomplete="off"></label>
 <div class="chips" id="chips"></div>
-<div class="ext" id="ext"><button id="addF">+ Thêm món tự nhập</button><button id="addLost" class="lbtn">Mất kiểm soát</button></div>
+<div class="ext" id="ext"><button id="addF">+ Món tự nhập</button><button id="addLost" class="lbtn">Mất kiểm soát</button></div>
 </div>
 <section class="card" style="padding:6px 18px 10px"><div id="lst"></div></section>
 <p class="tip" id="libNote"></p>
@@ -476,6 +476,22 @@ svg text{font:12px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
 .go:disabled{opacity:.5}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:20;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* Bảng nhập gọn */
+.sh h2{font-size:19px}.sh .r4{margin:10px 0 2px;padding:10px 12px;border-radius:14px}.sh .r4 .k b{font-size:24px}.sh .r4 b{font-size:16px}
+.sh .tpx{margin-top:10px;padding:8px 12px;border-radius:12px}
+.sh .lbl{margin:12px 0 6px;font-size:12px}
+.qhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.qhd .lbl{margin:0}
+.sh .seg2{height:34px;border-radius:10px;padding:2px}.sh .seg2 button{font-size:13px;border-radius:8px;padding:0 10px}.qhd .seg2{flex:none;margin:0!important;width:auto;display:flex}
+.sh .qty{grid-template-columns:40px minmax(0,1fr) 40px;gap:6px}.sh .qty button{height:40px;border-radius:12px;font-size:20px}.sh .qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.sh .qty input{-moz-appearance:textfield;height:40px;border-radius:12px;font-size:18px}
+.sh .chips{gap:6px;padding:8px 0 0;flex-wrap:nowrap;overflow-x:auto}.sh .chip{min-height:32px;padding:0 12px;font-size:13px;border-radius:16px}
+.slr{display:flex;gap:8px;align-items:center}.slr .chips{padding:0;flex:1;min-width:0}.slr input{flex:none;width:96px;height:32px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);font-size:16px;font-weight:600;padding:0 8px;text-align:center}
+.sh .fm{gap:8px}.sh .fm label{font-size:12px;gap:3px}.sh .fm input,.sh .fm select{height:40px;border-radius:10px;padding:0 10px}.sh .fm .in input{padding-right:44px}.sh .fm input::placeholder{font-size:14px}
+.sh .go{min-height:44px;border-radius:14px;font-size:15px;margin-top:14px}.sh .go2{min-height:40px;font-size:14px}
+.sh .sfoot{margin-top:10px}
+.cbt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cbt #cSave{background:var(--soft);color:var(--ink)}
+.sh .srch{min-height:40px;border-radius:12px}.sh .srch input{min-height:38px}
+.cr{min-height:44px;grid-template-columns:minmax(0,1fr) 76px 28px}.cr .cg input{height:34px;border-radius:10px;font-size:16px}.cx{width:28px;height:34px}.ri{min-height:42px;padding:6px 0;font-size:14px}
 </style>
 <div class="ov" id="ov"><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><div id="shB"></div></div></div>
 <div class="toast" id="toast"></div>
@@ -711,11 +727,10 @@ function openFood(x,gm,slot0,tm0){if(gm&&!(x.portion&&x.portionG))gm=false;const
   const foot=`<p class="sfoot">${esc(x.src)}${x.code?' · '+esc(x.code):''}${x.region?' · '+esc(x.region):''}${x.state?' · '+esc(x.state):''}${x.na100!=null||x.naPortion!=null?` · natri ${fmt(x.portion?x.naPortion:x.na100,0)} mg/${x.portion?'suất':'100 g'}`:''}${x.note?'<br>'+esc(x.note):''}</p>`;
   sheet(`<h2 id="shT">${esc(x.name)}</h2>${x.warn?`<p class="tip" style="margin-top:4px;color:var(--coral)">Số liệu nguồn lệch: năng lượng không khớp đạm, béo, bột đường.</p>`:''}
   <div class="r4"><div class="k"><b class="num" id="rk">0</b><span>kcal</span></div><div><b class="num" id="rp">–</b><span>đạm g</span></div><div><b class="num" id="rf">–</b><span>béo g</span></div><div><b class="num" id="rc">–</b><span>bột đường g</span></div></div>
-  ${tpH}${segH}<p class="lbl">${por?'Số '+esc(x.portionLabel||'suất'):'Khối lượng (gram)'}</p>
+  ${tpH}<div class="qhd"><p class="lbl">${por?'Số '+esc(x.portionLabel||'suất'):'Khối lượng (gram)'}</p>${segH}</div>
   <div class="qty"><button id="qm" aria-label="Giảm">−</button><input id="qv" type="number" inputmode="decimal" min="0" step="${por?0.5:5}" value="${base}"><button id="qp" aria-label="Tăng">+</button></div>
   <div class="chips">${qc.map((v,i)=>`<button class="chip" data-q="${v}">${gm?['½','1','1½'][i]+' '+esc(x.portionLabel||'suất')+' · '+fmt(v)+' g':por?fmt(v,1)+' '+esc(x.portionLabel||'suất'):(x.serving&&v===x.serving.g?esc(x.serving.label)+' · ':'')+v+' g'}</button>`).join('')}</div>
-  <p class="lbl">Bữa</p><div class="chips" id="sl">${SLOTS.map(s=>`<button class="chip${s===slot?' on':''}" data-s="${s}">${SLN[s]}</button>`).join('')}</div>
-  <div class="fm" style="margin-top:12px"><label class="w">Giờ ăn<input id="tm" type="time" value="${tm0||pendTime||slotTime(slot)}"></label></div>
+  <p class="lbl">Bữa và giờ ăn</p><div class="slr"><div class="chips" id="sl">${SLOTS.map(s=>`<button class="chip${s===slot?' on':''}" data-s="${s}">${s==='Phụ'?'Phụ':s}</button>`).join('')}</div><input id="tm" type="time" aria-label="Giờ ăn" value="${tm0||pendTime||slotTime(slot)}"></div>
   <button class="go" id="go">Thêm vào ${dayLbl()}</button>${foot}`,!!slot0);let tmEdited=!!tm0;
   if($('adj'))$('adj').onclick=e=>{e.preventDefault();e.stopPropagation();openCompose(x,slot,tmEdited?$('tm').value:'')};$('tm').oninput=()=>tmEdited=true;
   const qv=$('qv'),sc=v=>gm?v/W:v,nut=(v,a,b)=>{const z=(por||gm)?x[b]:x[a];return z==null||z===''?null:((por||gm)?sc(v)*z:v*z/100)},calc=()=>{const v=Math.max(0,+qv.value||0);const k=(por||gm)?sc(v)*x.kcalPortion:v*x.kcal100/100,p=nut(v,'p100','pPortion'),f=nut(v,'f100','fPortion'),c=nut(v,'c100','cPortion');
@@ -754,7 +769,7 @@ const baseOf=x=>x.base?allFoods().find(z=>z.id===x.base):x._C?x._C.base:x;
 // Mở bảng điều chỉnh. x: món Viện, món tự làm, hoặc món vừa chỉnh tạm (có _C).
 function openCompose(x,slot,tm){const keep=()=>{C.slot=slot;C.time=tm};if(x._C){C={...x._C,rows:x._C.rows.map(r=>({...r}))};keep();return drawC()}
   if(x.custom){const b=allFoods().find(z=>z.id===x.base);if(!b){toast('Không còn món gốc trong thư viện, không chỉnh được');return}
-    C={base:b,rows:x.rows.map(r=>({...r})),editId:x.id,name:x.name};keep();return drawC()}
+    C={base:b,rows:x.rows.map(r=>({...r,del:!r.g&&r.g0>0,g:!r.g&&r.g0>0?r.g0:r.g})),editId:x.id,name:x.name};keep();return drawC()}
   if(!x.tp){toast('Món này chưa có định lượng thành phần');return}
   C={base:x,rows:x.tp.map(t=>({n:t[0],g:+t[1],g0:+t[1],u:t[2],k0:t[3]??null,ref:autoRef(t[0])})),editId:null,name:''};keep();drawC()}
 const BK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -769,8 +784,7 @@ function drawC(){const b=C.base,ed=C.editId;
   <p class="cmsg" id="cMsg"></p>
   <div id="cRows" class="crs">${C.rows.map((r,i)=>r.del?'':cRowH(r,i)).join('')}</div>
   <button class="addm" id="cAdd">+ Thêm thành phần</button><div id="cDel">${cDelH()}</div>
-  <button class="go" id="cUse">Dùng cho lần ghi này</button>
-  <div id="cSv"><button class="go2" id="cSave">${ed?'Lưu thay đổi':'Lưu thành món mới'}</button></div>
+  <div id="cSv"></div><div class="cbt"><button class="go" id="cSave">${ed?'Lưu thay đổi':'Lưu món mới'}</button><button class="go" id="cUse">Ghi lần này</button></div>
   ${ed?'<button class="go2" id="cRm" style="color:var(--coral)">Xoá món</button>':''}
   <p class="sfoot">Món gốc: Viện Dinh dưỡng. Chỉ tính lại phần thành phần thay đổi: theo kcal từng dòng trong ảnh món nếu có, còn lại theo thực phẩm tương ứng.</p>`,true);
   const upd=()=>{const t=cTotals();$('ck').textContent=fmt(t.k);const d=Math.round(t.k-(+b.kcalPortion||0));$('ckS').textContent=t.changed&&d?`kcal · ${d>0?'+':'−'}${fmt(Math.abs(d))}`:'kcal';
@@ -789,8 +803,8 @@ function drawC(){const b=C.base,ed=C.editId;
   const doSave=()=>{const t=upd();if(t.miss.length||!t.wt)return;const name=($('cN')?.value??C.name).trim();if(!name){toast('Cần tên món');return}C.name=name;
     const d=cDish(t,true);const L=store.foods||[];store.foods=ed?L.map(f=>f.id===ed?d:f):[...L,d];persist();loadFoods();C.editId=d.id;toast(ed?'Đã lưu thay đổi':'Đã lưu '+name);openFood(d,false,C.slot,C.time)};
   // Lưu món mới: chạm lần đầu mở ô tên, lần hai mới lưu.
-  $('cSave').onclick=()=>{if(ed)return doSave();$('cSv').innerHTML=`<div class="fm" style="margin-top:10px"><label class="w">Tên món<input id="cN" value="${esc(C.name||b.name+' (tự làm)')}"></label></div><button class="go2" id="cSave2">Lưu vào thư viện</button>`;
-    $('cN').focus();$('cN').select();$('cN').onkeydown=e=>{if(e.key==='Enter')doSave()};$('cSave2').onclick=doSave};
+  $('cSave').onclick=()=>{if(ed)return doSave();if($('cN'))return doSave();$('cSv').innerHTML=`<div class="fm" style="margin-top:12px"><label class="w">Tên món mới<input id="cN" value="${esc(C.name||b.name+' (tự làm)')}" enterkeyhint="done"></label></div>`;$('cSave').textContent='Lưu vào thư viện';
+    $('cN').focus();$('cN').select();$('cN').onkeydown=e=>{if(e.key==='Enter')doSave()}};
   if($('cRm')){let n=0;$('cRm').onclick=()=>{if(!n++){$('cRm').textContent='Chạm lần nữa để xoá';return}store.foods=(store.foods||[]).filter(f=>f.id!==ed);persist();loadFoods();closeSheet();toast('Đã xoá món')}}}
 // Vẽ lại bảng, giữ vị trí cuộn.
 function keepC(){const e=$('shB').parentElement,sh=e.scrollTop;drawC();e.scrollTop=sh}
@@ -892,15 +906,15 @@ function openManual(){const q=$('q').value.trim();
   <label class="w">Tên món<input id="fN" value="${esc(q)}" placeholder="Ví dụ: Bún riêu cua"></label>
   <label>Tính theo<select id="fP"><option value="g">100 g</option><option value="s">1 suất</option></select></label>
   <label id="fSL" hidden>Tên suất<input id="fS" placeholder="bát, đĩa, cái…" value="bát"></label>
-  <label id="fWL" hidden>Khối lượng 1 suất (g)<input id="fW" type="number" inputmode="decimal" placeholder="nếu nguồn có"></label>
-  <label>Năng lượng (kcal)<input id="fK" type="number" inputmode="decimal"></label>
-  <label>Đạm (g)<input id="fPr" type="number" inputmode="decimal"></label>
-  <label>Béo (g)<input id="fF" type="number" inputmode="decimal"></label>
-  <label>Bột đường (g)<input id="fC" type="number" inputmode="decimal"></label>
-  <label>Xơ (g, nếu có)<input id="fX" type="number" inputmode="decimal"></label>
+  <label id="fWL" hidden>Khối lượng 1 suất<span class="in"><input id="fW" type="number" inputmode="decimal" placeholder="nếu có"><i>g</i></span></label>
+  <label>Năng lượng<span class="in"><input id="fK" type="number" inputmode="decimal"><i>kcal</i></span></label>
+  <label>Đạm<span class="in"><input id="fPr" type="number" inputmode="decimal"><i>g</i></span></label>
+  <label>Béo<span class="in"><input id="fF" type="number" inputmode="decimal"><i>g</i></span></label>
+  <label>Bột đường<span class="in"><input id="fC" type="number" inputmode="decimal"><i>g</i></span></label>
+  <label>Xơ<span class="in"><input id="fX" type="number" inputmode="decimal" placeholder="nếu có"><i>g</i></span></label>
   <label>Nhóm<select id="fG">${[...new Set(['Món Việt',...foods.map(f=>f.group)])].map(g=>`<option>${esc(g)}</option>`).join('')}</select></label>
-  <label class="w">Nguồn<select id="fSrc"><option>Nhãn sản phẩm</option><option>Viện Dinh dưỡng</option><option>Khác</option></select></label>
-  <label class="w">Mã số trên trang Viện (nếu có)<input id="fCode" placeholder="VPF-000500"></label>
+  <label>Nguồn<select id="fSrc"><option>Nhãn sản phẩm</option><option>Viện Dinh dưỡng</option><option>Khác</option></select></label>
+  <label class="w">Mã món trên trang Viện<input id="fCode" placeholder="nếu có, ví dụ VPF-000500"></label>
   </div><p class="tip" id="fChk"></p><button class="go" id="go">Lưu vào thư viện</button>`);
   $('mFrom').onclick=()=>{closeSheet();pickBase=true;libKind='d';libGroup='';$('q').value='';libMax=150;setTimeout(()=>{lib();$('q').focus()},60)};
   const per=()=>$('fP').value==='s';$('fP').onchange=()=>{$('fSL').hidden=$('fWL').hidden=!per();chk()};
