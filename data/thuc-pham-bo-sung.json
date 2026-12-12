@@ -1387,6 +1387,22 @@
    "note": "Khối lượng tịnh không đọc được trên ảnh bao bì trên trang nhà sản xuất. Tính cho cả tô gồm vắt và các gói gia vị, chưa gồm đồ ăn thêm.",
    "state": "ăn liền",
    "en": "mì tôm, mì gói, ăn liền, instant noodles"
+  },
+  {
+   "id": "al-mi-miliket-goi-giay",
+   "group": "Mì, phở ăn liền",
+   "name": "Mì Miliket gói giấy (gói 80 g)",
+   "portion": true,
+   "portionLabel": "gói",
+   "kcalPortion": 351,
+   "pPortion": 8.2,
+   "fPortion": 13.6,
+   "cPortion": 49.0,
+   "naPortion": 1870,
+   "src": "Nhãn trên bao bì (ảnh Sơn chụp 12/12/2026), mã vạch 8934579100415",
+   "note": "Tính cho cả gói gồm vắt và gói gia vị, chưa gồm đồ ăn thêm.",
+   "state": "ăn liền",
+   "en": "mì tôm, mì gói, ăn liền, instant noodles, miliket"
   }
  ]
 }
