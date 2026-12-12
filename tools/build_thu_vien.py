@@ -3,7 +3,7 @@
 
 - Nhóm "Đóng gói": sản phẩm đóng gói, chế biến sẵn (mì gói, đồ hộp, sữa, bánh kẹo, bia rượu, giò chả…).
 - Thực phẩm sống cần cân trước khi nấu (thịt, cá tươi, gạo, đậu hạt khô, rau tươi để nấu, gia vị, dầu mỡ)
-  gắn "an": ẩn khỏi thư viện (vẫn giữ làm thành phần tham chiếu). Quả và rau thường ăn sống vẫn hiện.
+  vào danh sách "song": hiện với nhãn "100 g sống". Quả và rau thường ăn sống không tính là sống.
 - Các mục còn lại xếp theo thể loại món bằng từ khoá trên tên; không khớp thì theo nhóm gốc của Viện.
 Cách dùng: python3 tools/build_thu_vien.py [thư mục repo]
 """
@@ -43,7 +43,7 @@ VF_NHOM = {'Rau, quả, củ dùng làm rau': 'Rau, canh, đậu phụ', 'Thịt
            'Thủy sản và sản phẩm chế biến': 'Cá, hải sản', 'Quả chín': 'Quả, hạt', 'Trứng và sản phẩm chế biến': 'Thịt, trứng',
            'Hạt, quả giàu đạm, béo và sản phẩm chế biến': 'Quả, hạt', 'Khoai củ và sản phẩm chế biến': 'Cơm, xôi, cháo',
            'Ngũ cốc và sản phẩm chế biến': 'Cơm, xôi, cháo', 'Nước giải khát': 'Đồ uống', 'Đồ hộp': 'Đóng gói',
-           'Sữa và sản phẩm chế biến': 'Đóng gói', 'Đồ ngọt (đường, bánh, mứt, kẹo)': 'Chè, đồ ngọt', 'Thức ăn truyền thống': 'Bánh'}
+           'Sữa và sản phẩm chế biến': 'Đóng gói', 'Gia vị, nước chấm': 'Gia vị, nước chấm', 'Dầu, mỡ, bơ': 'Gia vị, nước chấm', 'Đồ ngọt (đường, bánh, mứt, kẹo)': 'Chè, đồ ngọt', 'Thức ăn truyền thống': 'Bánh'}
 VD_NHOM = {'Burger, pizza': 'Bánh', 'Bánh đa, bún, phở': 'Bún, phở, mì, miến', 'Chè, caramen, kem': 'Chè, đồ ngọt',
            'Các loại bánh': 'Bánh', 'Các loại trái cây': 'Quả, hạt', 'Các món bánh, kẹo': 'Bánh', 'Các món chế biến sẵn': 'Đóng gói',
            'Các món khoai củ và hạt': 'Cơm, xôi, cháo', 'Các món đồ uống': 'Đồ uống', 'Cơm các loại': 'Cơm, xôi, cháo',
@@ -83,11 +83,14 @@ def main():
     for o in vd: out['vd-'+o['c']] = the_loai(o['n'], o['g'], VD_NHOM)
     for o in mc: out[o['id']] = the_loai(o['n'], vdg.get(o['src'][0]), VD_NHOM)
     for o in qd: out[o['id']] = the_loai(o['n'], vdg.get(o['c']), VD_NHOM)
-    for o in vf: out['vf-'+o['c']] = 'an' if vf_an(o, song) else the_loai(o['n'], o['g'], VF_NHOM)
+    raw = []
+    for o in vf:
+        out['vf-'+o['c']] = the_loai(o['n'], o['g'], VF_NHOM)
+        if vf_an(o, song): raw.append('vf-'+o['c'])
     for o in bs: out[o['id']] = 'Đóng gói' if o.get('portion') else the_loai(o['name'])
-    json.dump({'meta': {'nhom': NHOM, 'note': 'Nhóm thể loại cho thư viện Thêm món; "an" = thực phẩm sống cần nấu, ẩn khỏi thư viện. Sinh bởi tools/build_thu_vien.py.'},
-               'nhom': out}, open(f'{ROOT}/data/thu-vien-nhom.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump({'meta': {'nhom': NHOM, 'note': 'Nhóm thể loại cho thư viện Thêm món; "song" = thực phẩm tính theo khối lượng sống (cân trước khi nấu). Sinh bởi tools/build_thu_vien.py.'},
+               'nhom': out, 'song': raw}, open(f'{ROOT}/data/thu-vien-nhom.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     from collections import Counter
-    print(Counter(out.values()))
+    print(Counter(out.values()), len(raw), 'sống')
 
 main()
