@@ -685,11 +685,11 @@ const isDish=x=>x.portion||x.group==='Món Việt';
 const vFe=()=>vF.filter(x=>!x.raw);// thực phẩm sống cần nấu: không hiện khi thêm vào nhật ký (vẫn dùng làm thành phần)
 const libSrc=()=>libMode==='e'?exs:libKind==='d'?[...vD,...foods.filter(isDish)]:libKind==='f'?[...vC,...vQ,...vFe(),...foods.filter(x=>!isDish(x))]:[...vD,...foods.filter(isDish),...vC,...vQ,...vFe(),...foods.filter(x=>!isDish(x))];
 const allFoods=()=>[...vD,...vC,...vQ,...vF,...foods];
-// Thư viện gộp: mỗi tên món một dòng; ẩn mục tính theo khối lượng sống; nhóm theo thể loại (data/thu-vien-nhom.json).
+// Thư viện gộp: mỗi tên món một dòng; món định lượng sống chỉ nhập theo suất; ẩn thực phẩm sống cần nấu; nhóm theo thể loại (data/thu-vien-nhom.json).
 let NH={},rowsC=null,rowsSig='',rowOfId=new Map();
 const NHOM=['Cơm, xôi, cháo','Bún, phở, mì, miến','Thịt, trứng','Cá, hải sản','Rau, canh, đậu phụ','Bánh','Chè, đồ ngọt','Quả, hạt','Đồ uống','Gia vị, nước chấm','Đóng gói','Món tự làm','Khác'];
 const nkey=s=>String(s||'').toLowerCase().normalize('NFC').replace(/\s+/g,' ').trim().replace(/ \(chín\)$/,'');
-const libVis=x=>x.custom?true:x.code&&x.portion?!x.raw:x.id.startsWith('vf-')?!x.raw&&NH[x.id]!=='an':true;
+const libVis=x=>x.custom?true:x.code&&x.portion?true:x.id.startsWith('vf-')?!x.raw&&NH[x.id]!=='an':true;
 const gPri=x=>x.id.startsWith('mc-')?0:x.id.startsWith('qd-')?1:x.id.startsWith('vf-')?4:x.code?3:2;
 const p100=e=>{const x=e.x;if(!e.gm)return{k:x.kcal100,p:x.p100,f:x.f100,c:x.c100};const r=v=>v==null||v===''?null:v/x.portionG*100;return{k:r(x.kcalPortion),p:r(x.pPortion),f:r(x.fPortion),c:r(x.cPortion)}};
 function libRows(){const sig=[vD.length,vC.length,vQ.length,vF.length,foods.length,Object.keys(NH).length].join();if(rowsC&&sig===rowsSig)return rowsC;const m=new Map();
@@ -762,7 +762,7 @@ const dayLbl=()=>sel===ymd(new Date())?'hôm nay':dm(sel);
 
 function openFood(x,gm,slot0,tm0){if(gm&&!(x.portion&&x.portionG&&!x.raw))gm=false;const por=!!x.portion&&!gm,W=x.portionG,base=gm?W:por?1:(x.serving?.g||100);let slot=slot0||pendSlot||defSlot();
   const qc=gm?[.5,1,1.5].map(r=>Math.round(W*r)):por?[0.5,1,1.5,2]:[...(x.serving?[x.serving.g]:[]),50,100,150,200].filter((v,i,a)=>a.indexOf(v)===i);
-  const tpH=x.tp?`<details class="tpx"><summary>Thành phần 1 ${esc(x.portionLabel||'suất')}${x._C&&x.adj?' (đã chỉnh)':''} · ${fmt(W)} g${x.raw?' (sống)':''}${x.code||x.custom||x._C?'<button class="tpe" id="adj">Chỉnh</button>':''}</summary><ul>${x.tp.map(t=>`<li><span>${esc(t[0])}</span><b class="num">${fmt(t[1],1)} ${t[2]==='ml'?'ml':'g'}</b></li>`).join('')}</ul></details>`:'';
+  const tpH=x.tp?`<details class="tpx"><summary>Thành phần${x.raw?'':' 1 '+esc(x.portionLabel||'suất')}${x._C&&x.adj?' (đã chỉnh)':''} · ${fmt(W)} g${x.raw?' trước chế biến':''}${x.code||x.custom||x._C?'<button class="tpe" id="adj">Chỉnh</button>':''}</summary><ul>${x.tp.map(t=>`<li><span>${esc(t[0])}</span><b class="num">${fmt(t[1],1)} ${t[2]==='ml'?'ml':'g'}</b></li>`).join('')}</ul></details>`:'';
 
   const RW=!pickBase&&rowOfId.get(x.id),gMode=!x.portion||gm,cur=RW?(gMode?RW.g:RW.s.map(z=>({x:z,gm:false}))):[];
   const segR=RW&&RW.g.length&&RW.s.length?`<div class="seg2 um" id="uR"><button data-m="g"${gMode?' class="on"':''}>Gram</button><button data-m="s"${gMode?'':' class="on"'}>${esc((RW.s[0].portionLabel||'suất').replace(/^./,c=>c.toUpperCase()))}</button></div>`:'';
