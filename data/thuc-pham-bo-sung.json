@@ -51,6 +51,20 @@
    "id": "than-lon-nac-chin"
   },
   {
+   "id": "thit-lon-nac-rang",
+   "group": "Thịt",
+   "name": "Thịt lợn nạc rang (chưa tính dầu)",
+   "en": "Pan-fried lean pork",
+   "kcal100": 189.3,
+   "p100": 25.9,
+   "f100": 9.5,
+   "c100": 0.0,
+   "na100": 103,
+   "src": "Quy đổi: Viện thịt lợn nạc tươi (139 kcal/100 g) ÷ hệ số 0,734 (USDA 168315/168294, thăn nạc sống/rán chảo)",
+   "state": "chín",
+   "note": "Dầu hoặc mỡ rang nhập riêng."
+  },
+  {
    "group": "Trứng, sữa, đậu",
    "name": "Trứng gà luộc",
    "kcal100": 155,
