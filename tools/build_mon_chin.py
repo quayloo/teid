@@ -8,7 +8,7 @@ Ghi:   data/vdd-mon-chin.json  (món đã nấu, kcal/100 g chín lấy từ dò
 Nguyên tắc: người dùng cân đồ ăn đã nấu chín, nên mục nhập theo gram phải là gram chín.
 - Món chín: mỗi tên dòng thành phần (món HAN/HAP/SFF, khối lượng đã nấu) có kcal của Viện.
   kcal/100 g = trung vị các lần xuất hiện. Bỏ dòng Viện ghi theo khối lượng sống/khô (kcal ≈ thực phẩm sống, hoặc tên trong SONG_TEN). Bỏ tên có biên độ lệch > 5% và > 5 kcal/100 g (đưa vào báo cáo).
-  Đạm/béo/bột đường: chia năng lượng theo tỷ lệ của thực phẩm ghép (ghep-thanh-phan.json); không ghép được thì để trống.
+  Đạm/béo/bột đường: chia năng lượng theo tỷ lệ của thực phẩm ghép (ghep-thanh-phan.json); chưa ghép thì theo món Viện cùng tên, rồi thực phẩm Viện cùng tên; không có thì để trống.
 - Thực phẩm sống: nhóm thịt, thủy sản, ngũ cốc, khoai củ, hạt đậu có tên tươi/sống/khô/bột... cần nấu.
 """
 import json, os, re, statistics, unicodedata
@@ -98,6 +98,16 @@ for k, v in sorted(rows.items()):
         continue
     kk = round(med, 1)
     mac = split(kk, rid) if rid else None
+    if not mac and not rid:
+        # Chưa ghép thực phẩm: lấy tỷ lệ đạm/béo/bột đường của chính món Viện có cùng tên (hoặc món nguồn chỉ gồm dòng này).
+        for d in [x for x in dishes if key(x['n']) == k] + [x for x in dishes if x['c'] in src and len(x['tp']) == 1]:
+            mac = split(kk, 'vd-' + d['c'])
+            if mac: rid = 'vd-' + d['c']; break
+        if not mac:
+            fv2 = next((o for o in foods if key(o['n']) == k), None)
+            if fv2:
+                mac = split(kk, 'vf-' + fv2['c'])
+                if mac: rid = 'vf-' + fv2['c']
     items.append({'id': 'mc-' + re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFD', k.replace('đ', 'd')).encode('ascii', 'ignore').decode()).strip('-'),
                   'n': name, 'k': kk, 'p': mac[0] if mac else None, 'f': mac[1] if mac else None, 'cb': mac[2] if mac else None,
                   'ref': rid, 'src': src})
