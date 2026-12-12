@@ -9,11 +9,14 @@ Chạy được khi không có mạng. **Nhật ký chỉ lưu trên điện tho
 | `data/vdd-thuc-pham.json` | 853 thực phẩm, tính cho 100 g phần ăn được | Viện Dinh dưỡng Quốc gia, trang tra cứu giá trị dinh dưỡng thực phẩm |
 | `data/vdd-mon-an.json` | 1.092 món ăn, tính cho 1 suất (nguồn không công bố khối lượng suất) | Viện Dinh dưỡng Quốc gia, trang tra cứu giá trị dinh dưỡng món ăn |
 | `data/thuc-pham-bo-sung.json` | Một số món đã nấu chín | USDA FoodData Central; món ước tính từ ảnh |
+| `data/thu-vien-nhom.json` | Nhóm thể loại của từng mục trong thư viện Thêm món; `an` = thực phẩm sống cần nấu, ẩn khỏi thư viện | `python tools/build_thu_vien.py` |
 | `data/bai-tap.json` | 40 mức bài tập với hệ số MET | 2024 Adult Compendium of Physical Activities; pickleball: Smith, Buchanan & Dalleck (IJREP) |
 
 Trường viết tắt: `c` mã, `n` tên, `g` nhóm, `r` vùng, `k` kcal, `p` đạm, `f` béo, `cb` bột đường, `x` xơ, `na` natri (mg), `ch` cholesterol (mg), `w` = 1 khi năng lượng nguồn lệch nhiều so với 4×đạm + 9×béo + 4×bột đường.
 
-Cập nhật dữ liệu Viện: `python tools/update_vdd.py`, sau đó tăng `VERSION` trong `sw.js`.
+Cập nhật dữ liệu Viện: `python tools/update_vdd.py`, rồi `python tools/build_mon_chin.py`, `python tools/build_quy_doi_chin.py`, `python tools/build_thu_vien.py`, sau đó tăng `VERSION` trong `sw.js`.
+
+Thư viện Thêm món gộp các mục cùng tên thành một dòng (gram chín hoặc suất, chọn nguồn trong bảng nhập) và ẩn mục chỉ có định lượng sống.
 
 ## Đưa lên GitHub Pages
 1. Settings → Pages → Build and deployment → Source: **Deploy from a branch**, Branch: `main`, thư mục `/ (root)`.

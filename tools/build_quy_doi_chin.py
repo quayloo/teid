@@ -43,6 +43,7 @@ Y = {
  'dau_trang':(23.4/9.73, 'USDA 175202/175203: đậu trắng hạt khô/luộc, tỷ số đạm'),
  'nam_kho':  (75.4/14.4, 'USDA 168436/168437: nấm hương khô/nấu, tỷ số bột đường (dùng cho mộc nhĩ, nấm hương khô)'),
  'khoai_luoc': (17.5/20.0, 'USDA 170026/170438: khoai tây sống/luộc, tỷ số bột đường (dùng cho khoai, sắn, củ luộc)'),
+ 'nhuyen_the': (11.9/23.8, 'USDA 174216/174217: vẹm xanh sống/chín (luộc, hấp), tỷ số đạm (dùng chung cho thịt hến, trai, ốc, ngao, sò đã bóc vỏ)'),
  'one':      (1.0, 'Không đổi khối lượng: dầu, mỡ, gia vị, sản phẩm ăn ngay, rau, quả, nước dùng'),
 }
 
@@ -57,12 +58,14 @@ EXCL_ING = [
  (re.compile(r'miến|hủ tiếu|tôm khô|mực khô|hạt sen khô|long nhãn|trân châu|cốm|đỗ đen|đậu đen|ý dĩ|hạt sen'), 'nguyên liệu khô chưa có hệ số'),
  (re.compile(r'^dồi(?!.*chín)'), 'dồi chưa có hệ số'),
  (re.compile(r'phồng tôm'), 'bánh phồng tôm nở và ngấm dầu khi chiên, chưa có hệ số'),
- (re.compile(r'(^|\s)ốc\b|hến|trai|ngao|^sò|nhộng|ò huyết'), 'nhuyễn thể/côn trùng chưa có hệ số'),
+ (re.compile(r'^(?!thịt |nước )((.*\s)?ốc\b|.*hến|.*trai|.*ngao|sò|ò huyết)|nhộng'), 'nhuyễn thể còn vỏ/côn trùng chưa có hệ số'),
  (re.compile(r'khoai tây chiên'), 'khoai chiên chưa có hệ số'),
 ]
 
 def cls(ing, dish):
     n = N(ing); d = N(dish); fry = bool(FRY.search(d))
+    if n.startswith('bột gạo rang'): return 'one', None   # thính: đã rang, ăn ngay
+    if re.match(r'thịt (ốc|hến|trai|ngao|sò)', n): return 'nhuyen_the', None
     for rx, why in EXCL_ING:
         if rx.search(n): return None, why
     if re.search(r'chín|luộc$|rán$|hộp|xá xíu|giò|chả|pate|xúc xích|lạp xưởng|ruốc|nem chua|dồi lợn chín', n):
@@ -99,10 +102,46 @@ def cls(ing, dish):
     if re.search(r'^(khoai|sắn)', n): return None, 'khoai/sắn chế biến khác luộc chưa có hệ số'
     return 'one', None   # rau, quả, gia vị, nước chấm, sản phẩm ăn ngay
 
+# Món VPF không quy đổi được bằng hệ số nhưng chính Viện có số đo trên món chín cùng loại (khác tên):
+# dùng giá trị 100 g chín của món tham chiếu. Món cùng tên đã tự gộp trong app nên không cần ghi ở đây.
+# Chỉ giữ cặp có khối lượng chín suy ra (kcal suất ÷ kcal/100 g tham chiếu) hợp lý so với định lượng sống;
+# đã loại Nước cam vắt, Vịt rang, Tôm lăn bột, Nem rán, Cánh gà tẩm bột, Cá tẩm bột, Thịt vịt luộc, Ốc nhồi hấp.
+REF = {
+ 'VPF-000438': 'mc-cha-muc-chien',    # Chả mực → Chả mực chiên
+ 'VPF-000348': 'mc-xoi-khuc',         # Xôi bánh khúc → Xôi khúc
+ 'VPF-000293': 'vf-15010',            # Bánh cuốn thịt → Bánh cuốn nóng nhân thịt
+ 'VPF-000266': 'mc-my-van-than',      # Mỳ vằn thắn, sủi cảo → Mỳ vằn thắn
+ 'VPF-000114': 'mc-ca-ro-phi-dong-ran',    # Cá rô phi rán → Cá rô phi đồng rán
+ 'VPF-000110': 'vf-8051014',          # Tôm nướng → Tôm biển, nướng
+ 'VPF-000104': 'mc-thit-chim-nuong',  # Chim câu nướng → Thịt chim nướng
+ 'VPF-000083': 'vf-8044002',          # Ốc vặn luộc → Ốc vặn, luộc
+ 'VPF-000050': 'vf-15057',            # Gà tần thuốc bắc → Gà tần
+ 'VPF-000106': 'vd-HAP-211097',       # Sò huyết nướng mỡ hành → Sò huyết nướng (Hải Phòng, có khối lượng chín)
+}
+
+def refs(root):
+    R = {}
+    for o in json.load(open(f'{root}/data/vdd-mon-chin.json'))['items']:
+        R[o['id']] = (o['n'], o['k'], o.get('p'), o.get('f'), o.get('cb'), None, 'Viện Dinh dưỡng · món chín')
+    for o in json.load(open(f'{root}/data/vdd-thuc-pham.json'))['items']:
+        R['vf-'+o['c']] = (o['n'], o.get('k'), o.get('p'), o.get('f'), o.get('cb'), o.get('na'), 'Viện Dinh dưỡng · bảng thành phần thực phẩm')
+    for o in json.load(open(f'{root}/data/vdd-mon-an.json'))['items']:
+        if o.get('wt') and not o['c'].startswith('VPF-'):
+            f = 100/o['wt']; r = lambda v: None if v is None else round(v*f, 1)
+            R['vd-'+o['c']] = (o['n'], r(o['k']), r(o.get('p')), r(o.get('f')), r(o.get('cb')), r(o.get('na')), 'Viện Dinh dưỡng · món '+o['c'])
+    return R
+
+def alias(x, why):
+    rn, k, p, f, cb, na, src = REFS[REF[x['c']]]
+    return {'id': 'qd-'+x['c'], 'n': x['n'], 'c': x['c'], 'k': k, 'p': p, 'f': f, 'cb': cb, 'na': na,
+            'suatSong': x['wt'], 'suatChin': round(x['k']/k*100) if k else None, 'kSuat': x['k'],
+            'ref': REF[x['c']], 'refN': rn, 'refSrc': src, 'lyDo': why}
+
 def main():
     dishes = json.load(open(f'{ROOT}/data/vdd-mon-an.json'))['items']
     mc = {N(x['n']): x for x in json.load(open(f'{ROOT}/data/vdd-mon-chin.json'))['items']}
     out, skip, dup, san, thia = [], [], [], [], []
+    global REFS; REFS = refs(ROOT)
     for x in dishes:
         if not x['c'].startswith('VPF-'): continue
         tp = x.get('tp') or []
@@ -114,6 +153,7 @@ def main():
             san.append(x['c']); continue   # một nguyên liệu, không qua nấu hoặc sản phẩm ăn ngay
         has_water = any(WATER_ING.search(N(r[0])) for r in tp)
         if WATER_DISH.search(d) and not has_water:
+            if x['c'] in REF: out.append(alias(x, 'món nước, không ghi lượng nước')); continue
             skip.append((x, 'món nước, không ghi lượng nước')); continue
         rows, why = [], None
         for r in tp:
@@ -121,7 +161,9 @@ def main():
             k, w = cls(r[0], x['n'])
             if k is None: why = f'{r[0]}: {w}'; break
             rows.append([r[0], r[1], k, round(r[1]*Y[k][0], 1)])
-        if why: skip.append((x, why)); continue
+        if why:
+            if x['c'] in REF: out.append(alias(x, why)); continue
+            skip.append((x, why)); continue
         if all(r[2] == 'one' for r in rows):
             san.append(x['c']); continue   # mọi nguyên liệu y = 1: khối lượng sống = khối lượng chín
         cw = sum(r[3] for r in rows)
@@ -137,7 +179,7 @@ def main():
         if m:   # đã có món chín cùng tên từ số liệu chín của Viện: giữ món đó, không thêm bản quy đổi
             it['vien'] = m['k']; it['vienId'] = m['id']; dup.append(it); continue
         out.append(it)
-    used = sorted({r[2] for it in out for r in it['rows']})
+    used = sorted({r[2] for it in out for r in it.get('rows', [])})
     meta = {'chinSan': san, 'theoThia': thia,
             'note': 'Quy đổi món VPF (định lượng sống) sang 100 g món chín. Năng lượng cả suất giữ nguyên số của Viện; khối lượng chín = Σ g sống × hệ số.',
             'heSo': {k: {'y': round(Y[k][0], 3), 'nguon': Y[k][1]} for k in used}}
