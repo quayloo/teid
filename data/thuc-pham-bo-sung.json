@@ -17,6 +17,19 @@
    "state": "chín"
   },
   {
+   "id": "mi-udon-chin",
+   "group": "Cơm & tinh bột",
+   "name": "Mì udon (chín)",
+   "en": "Udon noodles, cooked",
+   "kcal100": 145,
+   "p100": 3.6,
+   "f100": 1.1,
+   "c100": 30.0,
+   "src": "USDA FoodData Central 1974989 (udon kiểu Nhật đã nấu sẵn). Các nhãn udon tươi khác trong USDA: 124–221 kcal/100 g",
+   "state": "chín",
+   "note": "Ước tính: số thực tế tùy loại udon."
+  },
+  {
    "group": "Thịt",
    "name": "Ức gà không da (chín)",
    "kcal100": 165,
