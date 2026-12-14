@@ -322,8 +322,8 @@ header{padding-bottom:calc(var(--g)*.5)}.bar{height:clamp(44px,5.6dvh,48px)}.str
 .gh:first-child{border-top:0;padding-top:0}
 .ext{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .ext a,.ext button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 10px;border-radius:14px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none}
-.ext #addF,.ext #addLost,.ext #addNc{grid-column:auto!important}.ext:has(#addLost){grid-template-columns:1fr 44px 44px}
-.lbtn,.nbtn{padding:0!important}.lbtn{color:#e5483b!important}.nbtn{color:var(--indigo)!important}.lbtn .lsi,.nbtn .lsi{width:22px;height:22px}
+.ext #addF,.ext #addLost,.ext #addNc,.ext #addImp{grid-column:auto!important}.ext:has(#addLost){grid-template-columns:1fr 44px 44px 44px}
+.lbtn,.nbtn,.ibtn{padding:0!important}.ibtn{color:var(--food)!important}.ibtn .lsi{width:22px;height:22px}.lbtn{color:#e5483b!important}.nbtn{color:var(--indigo)!important}.lbtn .lsi,.nbtn .lsi{width:22px;height:22px}
 .ext button{grid-column:1/-1;background:var(--card);color:var(--food);font-size:14px;min-height:40px!important}
 .fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .fm label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
@@ -335,7 +335,7 @@ header{padding-bottom:calc(var(--g)*.5)}.bar{height:clamp(44px,5.6dvh,48px)}.str
 <div class="ltop"><button class="bk" id="lBk" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1 id="libT">Thêm món</h1><p id="lS"></p></div></div>
 <label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Tìm món, thực phẩm, đồ uống…" autocomplete="off"></label>
 <div class="chips" id="chips"></div>
-<div class="ext" id="ext"><button id="addF">+ Món tự nhập</button><button id="addLost" class="lbtn" aria-label="Mất kiểm soát" title="Mất kiểm soát"></button><button id="addNc" class="nbtn" aria-label="Không cân được" title="Không cân được"></button></div>
+<div class="ext" id="ext"><button id="addF">+ Món tự nhập</button><button id="addLost" class="lbtn" aria-label="Mất kiểm soát" title="Mất kiểm soát"></button><button id="addNc" class="nbtn" aria-label="Không cân được" title="Không cân được"></button><button id="addImp" class="ibtn" aria-label="Nhập mã từ Claude" title="Nhập mã"></button></div>
 </div>
 <section class="card" style="padding:6px 18px 10px"><div id="lst"></div></section>
 <p class="tip" id="libNote"></p>
@@ -522,6 +522,7 @@ const WD=['CN','T2','T3','T4','T5','T6','T7'],WDL=['Chủ nhật','Thứ Hai','T
 // Không cân được: dấu hỏi trong vòng tròn. Mất kiểm soát: tam giác cảnh báo nguy hiểm.
 const NOSC='<svg viewBox="0 0 24 24" class="lsi"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><path d="M12 17.4h.01"/></svg>';
 const TRASH='<svg viewBox="0 0 24 24" class="lsi"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>';
+const IMP='<svg viewBox="0 0 24 24" class="lsi"><path d="M8 7 3 12l5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 5-3 14"/></svg>';
 const LOST='<svg viewBox="0 0 24 24" class="lsi"><path d="M10.3 4.2 2.6 17.6A2 2 0 0 0 4.3 20.6h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17.3h.01"/></svg>';
 const ICON={'Sáng':['#fff2d6','#c77a00','<circle cx="12" cy="13" r="4"/><path d="M12 3v2M4.9 6.9l1.4 1.4M3 15h2M19 15h2M17.7 8.3l1.4-1.4M3 19h18"/>'],
   'Trưa':['#e2f6e9','#16824d','<path d="M4 12h16a8 8 0 0 1-16 0zM9 8c0-1.5 1-1.5 1-3M14 8c0-1.5 1-1.5 1-3"/>'],
@@ -1097,6 +1098,7 @@ $('addLost').onclick=async()=>{const slot=pendSlot||defSlot(),tmv=pendTime||slot
   const ok=await save(d=>{const m=d.meals.find(m=>m.slot===slot&&(slot!=='Phụ'||(m.time||'')===tmv));if(m){m.lost=true;delete m.nc}else d.meals.push({id:uid(),slot,time:tmv,title:'Mất kiểm soát',kcal:0,protein:0,fat:0,carb:0,items:[],lost:true,src:'app'})});
   if(ok){toast(`${SLN[slot]}: đã đánh dấu mất kiểm soát`);pendSlot='';pendTime='';leaveSub()}};
 $('addNc').insertAdjacentHTML('afterbegin',NOSC);
+$('addImp').insertAdjacentHTML('afterbegin',IMP);
 $('addNc').onclick=async()=>{const slot=pendSlot||defSlot(),tmv=pendTime||slotTime(slot);
   const ok=await save(d=>{const m=d.meals.find(m=>m.slot===slot&&(slot!=='Phụ'||(m.time||'')===tmv));if(m){m.nc=true;delete m.lost}else d.meals.push({id:uid(),slot,time:tmv,title:'Không cân',kcal:0,protein:0,fat:0,carb:0,items:[],nc:true,src:'app'})});
   if(ok){toast(`${SLN[slot]}: đã đánh dấu không cân được`);pendSlot='';pendTime='';leaveSub()}};
@@ -1184,11 +1186,11 @@ function mergeImport(j){if(!j||j.teid!==1)throw new Error('mã không đúng đ�
   for(const f of j.foods||[]){if(f.id&&f.name&&!(store.foods||[]).some(x=>x.id===f.id)){store.foods=[...(store.foods||[]),f];n++}}
   if(j.profile){store.profile={...(store.profile||{}),...j.profile};prof=compProf(store.profile)}
   store.days=days;persist();prof=compProf(store.profile||{});loadFoods();render();bkNote();$('onb').hidden=!!prof.kcalTarget;return n}
-function openImp(){sheet(`<h2 id="shT">Nhập mã từ Claude</h2><p class="src">Dán đoạn mã Claude gửi sau khi tính bữa ăn, buổi tập hoặc món mới. Mã bắt đầu bằng {"teid":1</p>
+function openImp(fromLib){sheet(`<h2 id="shT">Nhập mã từ Claude</h2><p class="src">Dán đoạn mã Claude gửi sau khi tính bữa ăn, buổi tập hoặc món mới. Mã bắt đầu bằng {"teid":1</p>
   <textarea id="imp" style="width:100%;min-height:180px;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px;font:14px/1.4 ui-monospace,monospace"></textarea>
   <button class="go" id="go">Nhập vào nhật ký</button>`);
-  $('go').onclick=()=>{try{const n=mergeImport(JSON.parse($('imp').value.trim()));closeSheet();toast(`Đã nhập ${n} mục`)}catch(e){toast('Lỗi: '+(e?.message||e))}}}
-$('bImp').onclick=openImp;
+  $('go').onclick=()=>{try{const n=mergeImport(JSON.parse($('imp').value.trim()));if(fromLib===true&&location.hash==='#thu-vien'){if(history.state?.sheet)history.back();setTimeout(leaveSub,60)}else closeSheet();toast(`Đã nhập ${n} mục`)}catch(e){toast('Lỗi: '+(e?.message||e))}}}
+$('bImp').onclick=()=>openImp();$('addImp').onclick=()=>openImp(true);
 function openProf(){const p=store.profile||{};const v=(k,d='')=>esc(p[k]??d);
   sheet(`<h2 id="shT">Hồ sơ và mục tiêu</h2><p class="src">Dùng để tính mức nền (Mifflin-St Jeor) và mục tiêu calo mỗi ngày.</p>
   <div class="fm" style="margin-top:14px">
