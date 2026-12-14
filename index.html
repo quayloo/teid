@@ -272,6 +272,7 @@ header{padding-bottom:calc(var(--g)*.5)}.bar{height:clamp(44px,5.6dvh,48px)}.str
 .row+.row{border-top:1px dashed var(--line)}
 .irow{grid-template-columns:minmax(0,1fr) auto;width:100%;text-align:left;font:inherit;color:inherit;background:none}.trow+.irow{margin-top:2px}.irow b::after{content:"›";margin-left:8px;color:var(--mut);font-weight:400}
 .slr[hidden]{display:none}
+.cart{margin-top:10px;background:var(--soft);border-radius:14px;padding:4px 12px}.cart .irow>span{color:var(--ink)}.cart small{display:block;font-size:12px;color:var(--mut)}
 .srow{display:flex;gap:8px;align-items:center}.srow .srch{flex:1;min-width:0}
 .ldn{position:relative;flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--mut)}.ldn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ldn.on{background:var(--moss);color:var(--lime)}.ldn em{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--lime);color:var(--moss);font:700 12px/20px inherit;font-style:normal;text-align:center}.ldn em:empty{display:none}
 .row span{color:var(--mut)}
@@ -338,7 +339,7 @@ header{padding-bottom:calc(var(--g)*.5)}.bar{height:clamp(44px,5.6dvh,48px)}.str
 <div class="libTop">
 <div class="ltop"><button class="bk" id="lBk" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ext" id="ext"><button id="addF">+ Món tự nhập</button><button id="addLost" class="lbtn" aria-label="Mất kiểm soát" title="Mất kiểm soát"></button><button id="addNc" class="nbtn" aria-label="Không cân được" title="Không cân được"></button><button id="addImp" class="ibtn" aria-label="Nhập mã từ Claude" title="Nhập mã"></button></div></div>
 <p id="lS" class="lsub" hidden></p>
-<div class="srow"><label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Tìm món, thực phẩm, đồ uống…" autocomplete="off"></label><button class="ldn" id="libDone" aria-label="Xong"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><em></em></button></div>
+<div class="srow"><label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Tìm món, thực phẩm, đồ uống…" autocomplete="off"></label><button class="ldn" id="libDone" aria-label="Giỏ món"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.1 10.2a1.8 1.8 0 0 0 1.8 1.4h7.7a1.8 1.8 0 0 0 1.7-1.3L20.5 8H6.4"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><em></em></button></div>
 <div class="chips" id="chips"></div>
 </div>
 <section class="card" style="padding:6px 18px 10px"><div id="lst"></div></section>
@@ -794,10 +795,19 @@ function addIt(d,it,slot,tmv){const m=d.meals.find(m=>m.slot===slot&&(slot!=='Ph
 // Nháp chọn món trong thư viện: lưu trên máy đến khi bấm Xong; mỗi món nhớ ngày, bữa, giờ đã chọn.
 const DK='teid-draft';let draft=[];try{draft=JSON.parse(localStorage.getItem(DK))||[]}catch(e){draft=[]}
 function saveDraft(){try{draft.length?localStorage.setItem(DK,JSON.stringify(draft)):localStorage.removeItem(DK)}catch(e){}doneBtn()}
-function doneBtn(){const b=$('libDone'),n=draft.length;b.hidden=libMode!=='a'||pickBase;b.classList.toggle('on',n>0);b.querySelector('em').textContent=n||'';b.setAttribute('aria-label',n?`Xong, thêm ${n} món vào bữa`:'Xong')}
+function doneBtn(){const b=$('libDone'),n=draft.length;b.hidden=libMode!=='a'||pickBase;b.classList.toggle('on',n>0);b.querySelector('em').textContent=n||'';b.setAttribute('aria-label',n?`Giỏ món, ${n} món`:'Giỏ món')}
 async function commitDraft(){if(!draft.length){leaveSub();return}const keep=sel,its=draft,dates=[...new Set(its.map(z=>z.date))];let ok=true,k=0;
   for(const dt of dates){sel=dt;ok=await save(d=>{for(const z of its.filter(z=>z.date===dt)){addIt(d,z.it,z.slot,z.tm);k+=z.it.kcal}})&&ok}
-  sel=dates.includes(keep)?keep:dates.at(-1);render();if(!ok)return;draft=[];saveDraft();pendSlot='';pendTime='';toast(`Đã thêm ${its.length} món · ${fmt(k)} kcal`);leaveSub()}
+  sel=dates.includes(keep)?keep:dates.at(-1);render();if(!ok)return;draft=[];saveDraft();pendSlot='';pendTime='';toast(`Đã thêm ${its.length} món · ${fmt(k)} kcal`);if(isOpen()){hideSheet();if(history.state?.sheet){history.back();setTimeout(leaveSub,60);return}}leaveSub()}
+// Giỏ món (nháp): xem, sửa, bỏ từng món rồi chốt thêm vào bữa.
+function openCart(){const n=draft.length,K=draft.reduce((a,z)=>a+(+z.it.kcal||0),0),sm=q=>draft.reduce((a,z)=>a+(+z.it[q]||0),0),t0=ymd(new Date());
+  sheet(`<h2 id="shT">Giỏ món</h2>${n?`<div class="r4"><div class="k"><b class="num">${fmt(K)}</b><span>kcal</span></div><div><b class="num">${fmt(sm('protein'),1)}</b><span>đạm g</span></div><div><b class="num">${fmt(sm('fat'),1)}</b><span>béo g</span></div><div><b class="num">${fmt(sm('carb'),1)}</b><span>bột đường g</span></div></div>
+   <div class="cart">${draft.map((z,i)=>`<button class="row irow" data-ci="${i}"><span>${esc(z.it.name)} · ${esc(z.it.amount||'')}<small>${SLN[z.slot]||z.slot} · ${esc(z.tm)}${z.date!==t0?' · '+dm(z.date):''}</small></span><b class="num">${fmt(z.it.kcal)}</b></button>`).join('')}</div>
+   <button class="go" id="go">Thêm ${n} món vào bữa</button><button class="go" id="cClr" style="background:var(--soft);color:var(--coral);margin-top:8px">Bỏ hết</button>`:'<p class="tip" style="margin:10px 0 4px">Giỏ đang trống.</p>'}`,true);
+  if(!n)return;$('go').onclick=commitDraft;
+  $('cClr').onclick=()=>{const e=$('cClr');if(!e.dataset.arm){e.dataset.arm=1;e.textContent='Chạm lần nữa để bỏ hết';return}draft=[];saveDraft();closeSheet();toast('Đã bỏ hết món trong giỏ')};
+  $('shB').querySelector('.cart').onclick=e=>{const b=e.target.closest('[data-ci]');if(!b)return;const i=+b.dataset.ci,z=draft[i],x=z&&allFoods().find(f=>f.id===z.it.libId),q=parseAmt(z?.it.amount);if(!x||!q){toast('Không mở được món này');return}
+    openFood(x,q.u==='g'&&!!x.portion,z.slot,z.tm,{di:i,q:q.v})}}
 // Sửa một món đã ghi: thay món cũ bằng món mới, cộng trừ phần chênh vào tổng bữa.
 const parseAmt=a=>{const r=/^([\d.,]+)\s*(.*)$/.exec(String(a||'').trim());if(!r)return null;const v=+r[1].replace(/\./g,'').replace(',','.');return v>0?{v,u:r[2]||''}:null};
 function replaceItem(a,b,it){return save(d=>{const m=d.meals[a],o=m?.items?.[b];if(!o)return;m.items[b]=it;const dk=(+it.kcal||0)-(+o.kcal||0);m.kcal=Math.max(0,Math.round((+m.kcal||0)+dk));
@@ -829,8 +839,8 @@ function openFood(x,gm,slot0,tm0,ed){if(gm&&!(x.portion&&x.portionG&&!x.raw))gm=
   <div class="r4"><div class="k"><b class="num" id="rk">0</b><span>kcal</span></div><div><b class="num" id="rp">–</b><span>đạm g</span></div><div><b class="num" id="rf">–</b><span>béo g</span></div><div><b class="num" id="rc">–</b><span>bột đường g</span></div></div>
   ${tpH}<div class="qhd">${segH||`<p class="lbl">${isSong(x)?'Khối lượng sống':'Khối lượng'}</p>`}<div class="stp"><button id="qm" aria-label="Giảm">−</button><span class="in"><input id="qv" type="number" inputmode="decimal" min="0" step="${por?0.5:5}" value="${ed?.q??base}" aria-label="${por?'Số '+esc(x.portionLabel||'suất'):'Khối lượng'}"><i>${por?esc(x.portionLabel||'suất'):'g'}</i></span><button id="qp" aria-label="Tăng">+</button></div></div>${srcH}
   <div class="chips">${qc.map((v,i)=>`<button class="chip" data-q="${v}">${gm?fmt(v)+' g':por?fmt(v,1)+' '+esc(x.portionLabel||'suất'):(x.serving&&v===x.serving.g?esc(x.serving.label)+' · ':'')+v+' g'}</button>`).join('')}</div>
-  <div class="slr" style="margin-top:12px"${ed?' hidden':''}><div class="chips" id="sl">${SLOTS.map(s=>`<button class="chip${s===slot?' on':''}" data-s="${s}">${s==='Phụ'?'Phụ':s}</button>`).join('')}</div><input id="tm" type="time" aria-label="Giờ ăn" value="${tm0||pendTime||slotTime(slot)}"></div>
-  <button class="go" id="go">${ed?'Lưu':toDraft?'Chọn món':'Thêm vào '+dayLbl()}</button>${ed?'<button class="go" id="iDel" style="background:var(--soft);color:var(--coral);margin-top:8px">Xoá món</button>':''}${foot}`,!!slot0);if(ed)armDel(ed.a,ed.b);let tmEdited=!!tm0;
+  <div class="slr" style="margin-top:12px"${ed&&ed.di==null?' hidden':''}><div class="chips" id="sl">${SLOTS.map(s=>`<button class="chip${s===slot?' on':''}" data-s="${s}">${s==='Phụ'?'Phụ':s}</button>`).join('')}</div><input id="tm" type="time" aria-label="Giờ ăn" value="${tm0||pendTime||slotTime(slot)}"></div>
+  <button class="go" id="go">${ed?'Lưu':toDraft?'Chọn món':'Thêm vào '+dayLbl()}</button>${ed?`<button class="go" id="iDel" style="background:var(--soft);color:var(--coral);margin-top:8px">${ed.di!=null?'Bỏ khỏi giỏ':'Xoá món'}</button>`:''}${foot}`,!!slot0);if(ed&&ed.di!=null)$('iDel').onclick=()=>{const e=$('iDel');if(!e.dataset.arm){e.dataset.arm=1;e.textContent='Chạm lần nữa để bỏ';return}draft.splice(ed.di,1);saveDraft();toast('Đã bỏ khỏi giỏ');openCart()};else if(ed)armDel(ed.a,ed.b);let tmEdited=!!tm0;
   if($('adj'))$('adj').onclick=e=>{e.preventDefault();e.stopPropagation();openCompose(x,slot,tmEdited?$('tm').value:'')};$('tm').oninput=()=>tmEdited=true;
   const qv=$('qv'),sc=v=>gm?v/W:v,nut=(v,a,b)=>{const z=(por||gm)?x[b]:x[a];return z==null||z===''?null:((por||gm)?sc(v)*z:v*z/100)},calc=()=>{const v=Math.max(0,+qv.value||0);const k=(por||gm)?sc(v)*x.kcalPortion:v*x.kcal100/100,p=nut(v,'p100','pPortion'),f=nut(v,'f100','fPortion'),c=nut(v,'c100','cPortion');
     $('rk').textContent=fmt(k);$('rp').textContent=p==null?'–':fmt(p,1);$('rf').textContent=f==null?'–':fmt(f,1);$('rc').textContent=c==null?'–':fmt(c,1);$('go').disabled=!v;return{v,k,p,f,c}};calc();
@@ -843,9 +853,10 @@ function openFood(x,gm,slot0,tm0,ed){if(gm&&!(x.portion&&x.portionG&&!x.raw))gm=
   $('sl').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;slot=b.dataset.s;$('sl').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));if(!tmEdited)$('tm').value=slotTime(slot)};
   $('go').onclick=async()=>{const {v,k,p,f,c}=calc();if(!v)return;$('go').disabled=true;const r1=z=>Math.round(z*10)/10;
     const it={name:x.name,amount:por?`${fmt(v,1)} ${x.portionLabel||'suất'}`:`${fmt(v)} g`,kcal:Math.round(k),libId:x.id};if(x.adj)it.adj=x.adj;if(p!=null)it.protein=r1(p);if(f!=null)it.fat=r1(f);if(c!=null)it.carb=r1(c);
+    if(ed&&ed.di!=null){const z=draft[ed.di];if(z){draft[ed.di]={it,slot,tm:$('tm').value||z.tm,date:z.date};saveDraft()}toast('Đã sửa '+x.name);openCart();return}
     if(ed){if(await replaceItem(ed.a,ed.b,it)){closeSheet();toast('Đã sửa '+x.name)}else $('go').disabled=false;return}
     const tmv=$('tm').value||nowHM();
-    if(toDraft){draft.push({it,slot,tm:tmv,date:sel});saveDraft();closeSheet();toast(`Đã chọn ${x.name} · ${draft.length} món`);return}
+    if(toDraft){draft.push({it,slot,tm:tmv,date:sel});saveDraft();closeSheet();toast(`Đã cho ${x.name} vào giỏ · ${draft.length} món`);return}
     const ok=await save(d=>addIt(d,it,slot,tmv));
     if(ok){toast(`Đã thêm ${x.name} · ${fmt(k)} kcal`);pendSlot='';pendTime='';hideSheet();if(location.hash==='#thu-vien'){if(subFromHome&&history.state?.sheet){subFromHome=false;history.go(-2)}else{if(history.state?.sheet)history.back();setTimeout(leaveSub,60)}}else closeSheet()}else $('go').disabled=false}}
 
@@ -1246,7 +1257,7 @@ function openProf(){const p=store.profile||{};const v=(k,d='')=>esc(p[k]??d);
   $('go').onclick=()=>{store.profile={...(store.profile||{}),...read()};prof=compProf(store.profile);persist();closeSheet();render();$('onb').hidden=!!prof.kcalTarget;toast('Đã lưu hồ sơ')}}
 function meShow(o){meOpen=o;$('v-me').hidden=!o||$('v-prog').hidden;$('secP').classList.toggle('open',o);$('bProf').setAttribute('aria-expanded',o);$('pSum').textContent=prof.kcalTarget?`${fmt(prof.kcalTarget)} kcal/ngày`:'';if(o){meFill();meSum()}}
 $('bProf').onclick=()=>{meShow(!meOpen);if(meOpen)setTimeout(()=>$('v-me').scrollIntoView({behavior:'smooth',block:'start'}),30)};
-$('stk').onclick=()=>openSub('#ca-nhan');$('pBk').onclick=leaveSub;$('lBk').onclick=()=>{if(libMode==='a'&&draft.length)toast(`Nháp còn ${draft.length} món, bấm Xong để thêm vào bữa`);leaveSub()};$('libDone').onclick=commitDraft;
+$('stk').onclick=()=>openSub('#ca-nhan');$('pBk').onclick=leaveSub;$('lBk').onclick=()=>{if(libMode==='a'&&draft.length)toast(`Giỏ còn ${draft.length} món chưa thêm vào bữa`);leaveSub()};$('libDone').onclick=openCart;
 $('v-me').addEventListener('input',e=>{if(e.target.matches('input,select'))meSave()});
 $('v-me').addEventListener('change',e=>{if(e.target.matches('input,select'))meSave()});
 $('iSex').onclick=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();store.profile={...(store.profile||{}),sex:b.dataset.v};meSave();meFill()};
