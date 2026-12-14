@@ -314,7 +314,10 @@ header{padding-bottom:calc(var(--g)*.5)}.bar{height:clamp(44px,5.6dvh,48px)}.str
 .li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:left}
 .li:first-child{border-top:0}
 .li h3{font-size:15px;font-weight:600}
-.li>h3{min-width:0}.kr{text-align:right;white-space:nowrap;line-height:1.2}.kr b{display:block;font-size:15px;font-weight:700}.kr small{font-size:11px;color:var(--mut)}
+.li>h3{min-width:0;font-weight:500}.li:has(>.kn){grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;padding:11px 0}
+.ku{font-size:11px;font-weight:600;color:var(--mut);background:var(--soft);border-radius:8px;padding:2px 7px;white-space:nowrap}
+.kn{text-align:right;font-size:15px;font-weight:700}
+.kc .gh{display:flex;justify-content:space-between}.kc .gh::after{content:"kcal";font-weight:500}.kc .gh:first-child{border-top:0}
 .li p{font-size:13px;color:var(--mut)}
 .li .k{font-weight:700;color:var(--ink)}
 .spg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
@@ -722,10 +725,14 @@ function libRows(){const sig=[vD.length,vC.length,vQ.length,vF.length,foods.leng
   rowOfId=new Map();rowsC=[...m.values()].map(r=>{r.g.sort((a,b)=>gPri(a.x)-gPri(b.x));const p=r.g[0]?.x||r.s[0];r.name=p.name.replace(/ \(chín\)$/,'');r.grp=p.custom?'Món tự làm':NH[p.id]||(p.portion?'Đóng gói':'Khác');
     r.en=[...r.g.map(e=>e.x),...r.s].map(x=>x.en||'').join(' ');r.nm=[...new Set([...r.g.map(e=>e.x),...r.s].map(x=>x.name))].join(' | ');for(const e of r.g)rowOfId.set(e.x.id,r);for(const x of r.s)rowOfId.set(x.id,r);return r});rowsSig=sig;return rowsC}
 // Dòng thư viện gọn: tên bên trái; kcal và định lượng tính bên phải. Chi tiết đạm, béo, nguồn xem trong bảng chọn món.
-const kR=(k,u)=>`<span class="kr"><b class="num">${fmt(k)}</b><small>kcal/${esc(u)}</small></span>`;
-function rowH(r){const e=r.g[0],x=e?e.x:r.s[0];const right=e?kR(p100(e).k,isSong(e.x)?'100 g sống':'100 g'):kR(x.kcalPortion,x.portionLabel||'suất');
-  return `<button class="li" data-row="${esc(r.k)}"><h3>${esc(r.name)}</h3>${right}</button>`}
-function lib(){doneBtn();if(libMode==='e'||pickBase)return libOld();
+// "kcal" ghi một lần ở tiêu đề nhóm; mỗi dòng: nhãn định lượng nhỏ + số kcal căn phải.
+const kR=(k,u)=>`<span class="ku${/sống/.test(u)?' s':''}">${esc(u)}</span><b class="kn num">${fmt(k)}</b>`;
+// Món đóng gói có quy cách cuối tên, vd "(gói 74 g)": đưa quy cách vào nhãn định lượng, tên gọn lại.
+const PK=/\s*\(((?:gói|hộp|cốc|ly|chai|lon|túi|thanh|suất|bát|tô)\b[^)]*)\)$/i;
+function rowH(r){const e=r.g[0],x=e?e.x:r.s[0];let nm=r.name,right;
+  if(e)right=kR(p100(e).k,isSong(e.x)?'100 g sống':'100 g');else{const m=nm.match(PK);if(m)nm=nm.slice(0,m.index);right=kR(x.kcalPortion,m?m[1]:x.portionLabel||'suất')}
+  return `<button class="li" data-row="${esc(r.k)}"><h3>${esc(nm)}</h3>${right}</button>`}
+function lib(){doneBtn();$('lst').classList.toggle('kc',libMode!=='e');if(libMode==='e'||pickBase)return libOld();
   $('ext').hidden=false;$('lS').hidden=true;$('libNote').textContent='';
   const R=libRows();if(!R.length){$('chips').innerHTML='';$('lst').innerHTML=`<p class="tip">${vLoad||(loaded?'Thư viện chưa có dữ liệu.':'Đang tải thư viện…')}</p>`;return}
   const gs=NHOM.filter(g=>R.some(r=>r.grp===g));if(libGroup&&!gs.includes(libGroup))libGroup='';
@@ -738,7 +745,7 @@ function lib(){doneBtn();if(libMode==='e'||pickBase)return libOld();
   const cnt=new Map(),c=r=>cnt.get(r)||0;for(const d of Object.values(days))for(const m of d.meals||[])for(const i of m.items||[]){const r=i.libId&&rowOfId.get(i.libId);if(r)cnt.set(r,c(r)+1)}
   const fv0=new Set(libGroup&&!raw?store.fav||[]:[]),f=r=>fv0.has(r.k)?0:1;
   it.sort((a,b)=>(raw?(st(a)?0:1)-(st(b)?0:1):NHOM.indexOf(a.grp)-NHOM.indexOf(b.grp))||f(a)-f(b)||c(b)-c(a)||(raw?a.name.length-b.name.length:0)||a.name.localeCompare(b.name,'vi'));
-  const total=it.length;it=it.slice(0,libMax);let h=raw?`<p class="tip" style="margin:6px 0 2px">${fmt(total)} kết quả</p>`:'',cg=null;
+  const total=it.length;it=it.slice(0,libMax);let h=raw?`<div class="gh">${fmt(total)} kết quả</div>`:libGroup?`<div class="gh">${esc(libGroup)}</div>`:'',cg=null;
   if(!raw&&!libGroup){const fv=new Set(store.fav||[]),fr=R.filter(r=>fv.has(r.k)).sort((a,b)=>c(b)-c(a)||a.name.localeCompare(b.name,'vi'));if(fr.length)h+=`<div class="gh">Yêu thích</div>`+fr.map(rowH).join('');
     const seen=new Set(fr),rec=[];for(const k of Object.keys(days).sort().reverse())for(const m of days[k].meals||[])for(const i of m.items||[]){const r=i.libId&&rowOfId.get(i.libId)||R.find(z=>z.k===mkey(i.name));if(r&&!seen.has(r)&&rec.length<8){seen.add(r);rec.push(r)}}
     if(rec.length)h+=`<div class="gh">Gần đây</div>`+rec.map(rowH).join('')}
@@ -760,7 +767,7 @@ function libOld(){const isE=libMode==='e',src=libSrc().filter(x=>isE||!libState|
   if(!items.length){$('lst').innerHTML=`<p class="tip">Không tìm thấy “${esc($('q').value)}”${libKind||libGroup||libState?' trong bộ lọc đang chọn':''}. Dùng nút Thêm món tự nhập, hoặc gửi ảnh, tên món cho Claude.</p>`;return}
   const qn=q;items.sort((a,b)=>(qn?(norm(a.name).startsWith(qn)?0:1)-(norm(b.name).startsWith(qn)?0:1):0)||(qn&&!isE?(a.portion?0:1)-(b.portion?0:1):0)||groups.indexOf(a.group)-groups.indexOf(b.group)||a.name.localeCompare(b.name,'vi'));
   const total=items.length;items=items.slice(0,libMax);
-  let h=q?`<p class="tip" style="margin:6px 0 2px">${fmt(total)} kết quả</p>`:'',cg=null;
+  let h=q?`<div class="gh">${fmt(total)} kết quả</div>`:'',cg=null;
   // Gần đây: các món đã ghi trong nhật ký, mới nhất trước (chỉ khi không tìm, không lọc).
   if(!q&&!libKind&&!libGroup&&!isE){const seen=new Set(),rec=[];for(const k of Object.keys(days).sort().reverse())for(const m of days[k].meals||[])for(const it of m.items||[])if(it.libId&&!seen.has(it.libId)){seen.add(it.libId);const f=allFoods().find(z=>z.id===it.libId);if(f)rec.push(f)}
     if(rec.length){h+=`<div class="gh">Gần đây</div>`;items=[...rec.slice(0,8),...items.filter(z=>!seen.has(z.id)||!rec.slice(0,8).includes(z))];cg='__rec';var nRec=Math.min(8,rec.length)}}
