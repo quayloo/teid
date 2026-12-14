@@ -723,7 +723,7 @@ function libRows(){const sig=[vD.length,vC.length,vQ.length,vF.length,foods.leng
 function rowH(r){const e=r.g[0],n=r.s.length,ul=r.s[0]?.portionLabel||'suất',x0=e?.x||r.s[0],warn=x0.warn?' · <span style="color:var(--coral)">số liệu nguồn lệch</span>':'';let b,sub;
   if(e){const v=p100(e);b=isSong(e.x)?'100 g sống':'100 g';sub=`<span class="k">${fmt(v.k)} kcal</span>/100 g${n?` · ${n} ${esc(ul)}`:''}${warn}<br>Đạm ${mv(v.p)} · Béo ${mv(v.f)} · Bột đường ${mv(v.c)}`}
   else{const x=r.s[0];b=ul;sub=`<span class="k">${fmt(x.kcalPortion)} kcal</span>/${esc(ul)}${n>1?` · ${n} ${esc(ul)}`:x.qty?' · '+esc(x.qty):x.region?' · '+esc(x.region):''}${warn}${x.pPortion!=null||x.fPortion!=null?`<br>Đạm ${mv(x.pPortion)} · Béo ${mv(x.fPortion)} · Bột đường ${mv(x.cPortion)}`:'<br>Nguồn chỉ có năng lượng'}`}
-  return `<button class="li" data-row="${esc(r.k)}"><div><h3>${esc(r.name)}<span class="ub${e?'':' s'}">${esc(b)}</span></h3><p>${sub}</p></div><span class="plus">+</span></button>`}
+  return `<button class="li" data-row="${esc(r.k)}"><div><h3>${esc(r.name)}<span class="ub${e?'':' s'}">${esc(b)}</span></h3><p>${sub}</p></div></button>`}
 function lib(){doneBtn();if(libMode==='e'||pickBase)return libOld();
   $('ext').hidden=false;$('lS').hidden=true;$('libNote').textContent='';
   const R=libRows();if(!R.length){$('chips').innerHTML='';$('lst').innerHTML=`<p class="tip">${vLoad||(loaded?'Thư viện chưa có dữ liệu.':'Đang tải thư viện…')}</p>`;return}
@@ -767,7 +767,7 @@ function libOld(){const isE=libMode==='e',src=libSrc().filter(x=>isE||!libState|
     const warn=x.warn?' · <span style="color:var(--coral)">số liệu nguồn lệch</span>':'';
     const sub=!isE?(x.portion?`<span class="k">${fmt(x.kcalPortion)} kcal</span>/${esc(x.portionLabel||'suất')}${x.region?' · '+esc(x.region):''}${warn}${x.pPortion!=null||x.fPortion!=null?`<br>Đạm ${mv(x.pPortion)} · Béo ${mv(x.fPortion)} · Bột đường ${mv(x.cPortion)}`:'<br>Nguồn chỉ có năng lượng'}`:`<span class="k">${fmt(x.kcal100)} kcal</span>/100 g${x.state?' · '+esc(x.state):''}${warn}<br>Đạm ${mv(x.p100)} · Béo ${mv(x.f100)} · Bột đường ${mv(x.c100)}${x.fib100!=null?' · Xơ '+mv(x.fib100):''}`)
       :`MET ${fmt(x.met,1)} · <span class="k">${fmt(x.met*kg*0.5)} kcal</span>/30 phút${x.note?' · '+esc(x.note):''}`;
-    h+=`<button class="li" data-id="${esc(x.id)}"><div><h3>${esc(x.name)}${isE?'':`<span class="ub${x.portion?' s':''}">${x.portion?esc(x.portionLabel||'suất'):'100 g'}</span>`}</h3><p>${sub}</p></div><span class="plus">+</span></button>`}
+    h+=`<button class="li" data-id="${esc(x.id)}"><div><h3>${esc(x.name)}${isE?'':`<span class="ub${x.portion?' s':''}">${x.portion?esc(x.portionLabel||'suất'):'100 g'}</span>`}</h3><p>${sub}</p></div>${isE?'<span class="plus">+</span>':''}</button>`}
   if(total>libMax)h+=`<button class="addm" id="more" style="width:100%">Hiện thêm</button>`;
   $('lst').innerHTML=h;$('more')&&($('more').onclick=()=>{libMax+=150;lib()});
   $('libNote').textContent=libKind==='d'?`${fmt(vD.length)} món theo cơ sở dữ liệu món ăn của Viện Dinh dưỡng (tải ngày 10/12/2026), số liệu cho 1 suất. ${fmt(vD.filter(d=>d.portionG&&!d.raw).length)} món có khối lượng đã nấu nên nhập được theo gram; món VPF ghi định lượng nguyên liệu sống nên chỉ nhập theo suất.`
@@ -789,20 +789,20 @@ const dayLbl=()=>sel===ymd(new Date())?'hôm nay':dm(sel);
 
 // Thêm một món vào bữa (gộp vào bữa cùng loại và cùng giờ nếu là ăn phụ).
 let mOpen=new Set();
-function addIt(d,it,slot,tmv){const m=d.meals.find(m=>m.slot===slot&&(slot!=='Phụ'||(m.time||'')===tmv));
-  if(m){m.time=tmv;m.items=[...(m.items||[]),it];m.kcal=Math.round((+m.kcal||0)+it.kcal);for(const q of ['protein','fat','carb'])if(it[q])m[q]=Math.round(((+m[q]||0)+it[q])*10)/10;if(m.kcalLo){m.kcalLo+=it.kcal;m.kcalHi+=it.kcal}m.title=m.items.map(i=>i.name).join(', ')}
+function addIt(d,it,slot,tmv){const m=d.meals.find(m=>m.slot===slot&&(slot!=='Phụ'||(!!tmv&&(m.time||'')===tmv)));tmv=tmv||nowHM();
+  if(m){m.items=[...(m.items||[]),it];m.kcal=Math.round((+m.kcal||0)+it.kcal);for(const q of ['protein','fat','carb'])if(it[q])m[q]=Math.round(((+m[q]||0)+it[q])*10)/10;if(m.kcalLo){m.kcalLo+=it.kcal;m.kcalHi+=it.kcal}m.title=m.items.map(i=>i.name).join(', ')}
   else d.meals.push({id:uid(),slot,time:tmv,title:it.name,kcal:it.kcal,protein:it.protein||0,fat:it.fat||0,carb:it.carb||0,items:[it],src:'app'})}
 // Nháp chọn món trong thư viện: lưu trên máy đến khi bấm Xong; mỗi món nhớ ngày, bữa, giờ đã chọn.
 const DK='teid-draft';let draft=[];try{draft=JSON.parse(localStorage.getItem(DK))||[]}catch(e){draft=[]}
 function saveDraft(){try{draft.length?localStorage.setItem(DK,JSON.stringify(draft)):localStorage.removeItem(DK)}catch(e){}doneBtn()}
 function doneBtn(){const b=$('libDone'),n=draft.length;b.hidden=libMode!=='a'||pickBase;b.classList.toggle('on',n>0);b.querySelector('em').textContent=n||'';b.setAttribute('aria-label',n?`Giỏ món, ${n} món`:'Giỏ món')}
 async function commitDraft(){if(!draft.length){leaveSub();return}const keep=sel,its=draft,dates=[...new Set(its.map(z=>z.date))];let ok=true,k=0;
-  for(const dt of dates){sel=dt;ok=await save(d=>{for(const z of its.filter(z=>z.date===dt)){addIt(d,z.it,z.slot,z.tm);k+=z.it.kcal}})&&ok}
+  for(const dt of dates){sel=dt;ok=await save(d=>{const now=nowHM();for(const z of its.filter(z=>z.date===dt)){addIt(d,z.it,z.slot,z.tm||now);k+=z.it.kcal}})&&ok}
   sel=dates.includes(keep)?keep:dates.at(-1);render();if(!ok)return;draft=[];saveDraft();pendSlot='';pendTime='';toast(`Đã thêm ${its.length} món · ${fmt(k)} kcal`);if(isOpen()){hideSheet();if(history.state?.sheet){history.back();setTimeout(leaveSub,60);return}}leaveSub()}
 // Giỏ món (nháp): xem, sửa, bỏ từng món rồi chốt thêm vào bữa.
 function openCart(){const n=draft.length,K=draft.reduce((a,z)=>a+(+z.it.kcal||0),0),sm=q=>draft.reduce((a,z)=>a+(+z.it[q]||0),0),t0=ymd(new Date());
   sheet(`<h2 id="shT">Giỏ món</h2>${n?`<div class="r4"><div class="k"><b class="num">${fmt(K)}</b><span>kcal</span></div><div><b class="num">${fmt(sm('protein'),1)}</b><span>đạm g</span></div><div><b class="num">${fmt(sm('fat'),1)}</b><span>béo g</span></div><div><b class="num">${fmt(sm('carb'),1)}</b><span>bột đường g</span></div></div>
-   <div class="cart">${draft.map((z,i)=>`<button class="row irow" data-ci="${i}"><span>${esc(z.it.name)} · ${esc(z.it.amount||'')}<small>${SLN[z.slot]||z.slot} · ${esc(z.tm)}${z.date!==t0?' · '+dm(z.date):''}</small></span><b class="num">${fmt(z.it.kcal)}</b></button>`).join('')}</div>
+   <div class="cart">${draft.map((z,i)=>`<button class="row irow" data-ci="${i}"><span>${esc(z.it.name)} · ${esc(z.it.amount||'')}<small>${SLN[z.slot]||z.slot}${z.date!==t0?' · '+dm(z.date):''}</small></span><b class="num">${fmt(z.it.kcal)}</b></button>`).join('')}</div>
    <button class="go" id="go">Thêm ${n} món vào bữa</button><button class="go" id="cClr" style="background:var(--soft);color:var(--coral);margin-top:8px">Bỏ hết</button>`:'<p class="tip" style="margin:10px 0 4px">Giỏ đang trống.</p>'}`,true);
   if(!n)return;$('go').onclick=commitDraft;
   $('cClr').onclick=()=>{const e=$('cClr');if(!e.dataset.arm){e.dataset.arm=1;e.textContent='Chạm lần nữa để bỏ hết';return}draft=[];saveDraft();closeSheet();toast('Đã bỏ hết món trong giỏ')};
@@ -839,7 +839,7 @@ function openFood(x,gm,slot0,tm0,ed){if(gm&&!(x.portion&&x.portionG&&!x.raw))gm=
   <div class="r4"><div class="k"><b class="num" id="rk">0</b><span>kcal</span></div><div><b class="num" id="rp">–</b><span>đạm g</span></div><div><b class="num" id="rf">–</b><span>béo g</span></div><div><b class="num" id="rc">–</b><span>bột đường g</span></div></div>
   ${tpH}<div class="qhd">${segH||`<p class="lbl">${isSong(x)?'Khối lượng sống':'Khối lượng'}</p>`}<div class="stp"><button id="qm" aria-label="Giảm">−</button><span class="in"><input id="qv" type="number" inputmode="decimal" min="0" step="${por?0.5:5}" value="${ed?.q??base}" aria-label="${por?'Số '+esc(x.portionLabel||'suất'):'Khối lượng'}"><i>${por?esc(x.portionLabel||'suất'):'g'}</i></span><button id="qp" aria-label="Tăng">+</button></div></div>${srcH}
   <div class="chips">${qc.map((v,i)=>`<button class="chip" data-q="${v}">${gm?fmt(v)+' g':por?fmt(v,1)+' '+esc(x.portionLabel||'suất'):(x.serving&&v===x.serving.g?esc(x.serving.label)+' · ':'')+v+' g'}</button>`).join('')}</div>
-  <div class="slr" style="margin-top:12px"${ed&&ed.di==null?' hidden':''}><div class="chips" id="sl">${SLOTS.map(s=>`<button class="chip${s===slot?' on':''}" data-s="${s}">${s==='Phụ'?'Phụ':s}</button>`).join('')}</div><input id="tm" type="time" aria-label="Giờ ăn" value="${tm0||pendTime||slotTime(slot)}"></div>
+  <div class="slr" style="margin-top:12px" hidden><div class="chips" id="sl">${SLOTS.map(s=>`<button class="chip${s===slot?' on':''}" data-s="${s}">${s==='Phụ'?'Phụ':s}</button>`).join('')}</div><input id="tm" type="time" aria-label="Giờ ăn" value="${tm0||pendTime||slotTime(slot)}"></div>
   <button class="go" id="go">${ed?'Lưu':toDraft?'Chọn món':'Thêm vào '+dayLbl()}</button>${ed?`<button class="go" id="iDel" style="background:var(--soft);color:var(--coral);margin-top:8px">${ed.di!=null?'Bỏ khỏi giỏ':'Xoá món'}</button>`:''}${foot}`,!!slot0);if(ed&&ed.di!=null)$('iDel').onclick=()=>{const e=$('iDel');if(!e.dataset.arm){e.dataset.arm=1;e.textContent='Chạm lần nữa để bỏ';return}draft.splice(ed.di,1);saveDraft();toast('Đã bỏ khỏi giỏ');openCart()};else if(ed)armDel(ed.a,ed.b);let tmEdited=!!tm0;
   if($('adj'))$('adj').onclick=e=>{e.preventDefault();e.stopPropagation();openCompose(x,slot,tmEdited?$('tm').value:'')};$('tm').oninput=()=>tmEdited=true;
   const qv=$('qv'),sc=v=>gm?v/W:v,nut=(v,a,b)=>{const z=(por||gm)?x[b]:x[a];return z==null||z===''?null:((por||gm)?sc(v)*z:v*z/100)},calc=()=>{const v=Math.max(0,+qv.value||0);const k=(por||gm)?sc(v)*x.kcalPortion:v*x.kcal100/100,p=nut(v,'p100','pPortion'),f=nut(v,'f100','fPortion'),c=nut(v,'c100','cPortion');
@@ -853,9 +853,10 @@ function openFood(x,gm,slot0,tm0,ed){if(gm&&!(x.portion&&x.portionG&&!x.raw))gm=
   $('sl').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;slot=b.dataset.s;$('sl').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));if(!tmEdited)$('tm').value=slotTime(slot)};
   $('go').onclick=async()=>{const {v,k,p,f,c}=calc();if(!v)return;$('go').disabled=true;const r1=z=>Math.round(z*10)/10;
     const it={name:x.name,amount:por?`${fmt(v,1)} ${x.portionLabel||'suất'}`:`${fmt(v)} g`,kcal:Math.round(k),libId:x.id};if(x.adj)it.adj=x.adj;if(p!=null)it.protein=r1(p);if(f!=null)it.fat=r1(f);if(c!=null)it.carb=r1(c);
-    if(ed&&ed.di!=null){const z=draft[ed.di];if(z){draft[ed.di]={it,slot,tm:$('tm').value||z.tm,date:z.date};saveDraft()}toast('Đã sửa '+x.name);openCart();return}
+    if(ed&&ed.di!=null){const z=draft[ed.di];if(z){draft[ed.di]={...z,it};saveDraft()}toast('Đã sửa '+x.name);openCart();return}
     if(ed){if(await replaceItem(ed.a,ed.b,it)){closeSheet();toast('Đã sửa '+x.name)}else $('go').disabled=false;return}
-    const tmv=$('tm').value||nowHM();
+    // Bữa lấy theo lựa chọn ở trang chính; giờ: bữa đã có thì giữ giờ cũ, bữa mới lấy giờ lúc thêm (sửa ở trang chính).
+    const tmv=tm0||pendTime||'';
     if(toDraft){draft.push({it,slot,tm:tmv,date:sel});saveDraft();closeSheet();toast(`Đã cho ${x.name} vào giỏ · ${draft.length} món`);return}
     const ok=await save(d=>addIt(d,it,slot,tmv));
     if(ok){toast(`Đã thêm ${x.name} · ${fmt(k)} kcal`);pendSlot='';pendTime='';hideSheet();if(location.hash==='#thu-vien'){if(subFromHome&&history.state?.sheet){subFromHome=false;history.go(-2)}else{if(history.state?.sheet)history.back();setTimeout(leaveSub,60)}}else closeSheet()}else $('go').disabled=false}}
