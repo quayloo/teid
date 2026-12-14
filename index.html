@@ -314,6 +314,7 @@ header{padding-bottom:calc(var(--g)*.5)}.bar{height:clamp(44px,5.6dvh,48px)}.str
 .li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:left}
 .li:first-child{border-top:0}
 .li h3{font-size:15px;font-weight:600}
+.li>h3{min-width:0}.kr{text-align:right;white-space:nowrap;line-height:1.2}.kr b{display:block;font-size:15px;font-weight:700}.kr small{font-size:11px;color:var(--mut)}
 .li p{font-size:13px;color:var(--mut)}
 .li .k{font-weight:700;color:var(--ink)}
 .spg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
@@ -720,10 +721,10 @@ function libRows(){const sig=[vD.length,vC.length,vQ.length,vF.length,foods.leng
     if(!x.portion)r.g.push({x,gm:false});else{if(x.portionG&&!x.raw)r.g.push({x,gm:true});r.s.push(x)}}
   rowOfId=new Map();rowsC=[...m.values()].map(r=>{r.g.sort((a,b)=>gPri(a.x)-gPri(b.x));const p=r.g[0]?.x||r.s[0];r.name=p.name.replace(/ \(chín\)$/,'');r.grp=p.custom?'Món tự làm':NH[p.id]||(p.portion?'Đóng gói':'Khác');
     r.en=[...r.g.map(e=>e.x),...r.s].map(x=>x.en||'').join(' ');r.nm=[...new Set([...r.g.map(e=>e.x),...r.s].map(x=>x.name))].join(' | ');for(const e of r.g)rowOfId.set(e.x.id,r);for(const x of r.s)rowOfId.set(x.id,r);return r});rowsSig=sig;return rowsC}
-function rowH(r){const e=r.g[0],n=r.s.length,ul=r.s[0]?.portionLabel||'suất',x0=e?.x||r.s[0],warn=x0.warn?' · <span style="color:var(--coral)">số liệu nguồn lệch</span>':'';let b,sub;
-  if(e){const v=p100(e);b=isSong(e.x)?'100 g sống':'100 g';sub=`<span class="k">${fmt(v.k)} kcal</span>/100 g${n?` · ${n} ${esc(ul)}`:''}${warn}<br>Đạm ${mv(v.p)} · Béo ${mv(v.f)} · Bột đường ${mv(v.c)}`}
-  else{const x=r.s[0];b=ul;sub=`<span class="k">${fmt(x.kcalPortion)} kcal</span>/${esc(ul)}${n>1?` · ${n} ${esc(ul)}`:x.qty?' · '+esc(x.qty):x.region?' · '+esc(x.region):''}${warn}${x.pPortion!=null||x.fPortion!=null?`<br>Đạm ${mv(x.pPortion)} · Béo ${mv(x.fPortion)} · Bột đường ${mv(x.cPortion)}`:'<br>Nguồn chỉ có năng lượng'}`}
-  return `<button class="li" data-row="${esc(r.k)}"><div><h3>${esc(r.name)}<span class="ub${e?'':' s'}">${esc(b)}</span></h3><p>${sub}</p></div></button>`}
+// Dòng thư viện gọn: tên bên trái; kcal và định lượng tính bên phải. Chi tiết đạm, béo, nguồn xem trong bảng chọn món.
+const kR=(k,u)=>`<span class="kr"><b class="num">${fmt(k)}</b><small>kcal/${esc(u)}</small></span>`;
+function rowH(r){const e=r.g[0],x=e?e.x:r.s[0];const right=e?kR(p100(e).k,isSong(e.x)?'100 g sống':'100 g'):kR(x.kcalPortion,x.portionLabel||'suất');
+  return `<button class="li" data-row="${esc(r.k)}"><h3>${esc(r.name)}</h3>${right}</button>`}
 function lib(){doneBtn();if(libMode==='e'||pickBase)return libOld();
   $('ext').hidden=false;$('lS').hidden=true;$('libNote').textContent='';
   const R=libRows();if(!R.length){$('chips').innerHTML='';$('lst').innerHTML=`<p class="tip">${vLoad||(loaded?'Thư viện chưa có dữ liệu.':'Đang tải thư viện…')}</p>`;return}
@@ -767,7 +768,7 @@ function libOld(){const isE=libMode==='e',src=libSrc().filter(x=>isE||!libState|
     const warn=x.warn?' · <span style="color:var(--coral)">số liệu nguồn lệch</span>':'';
     const sub=!isE?(x.portion?`<span class="k">${fmt(x.kcalPortion)} kcal</span>/${esc(x.portionLabel||'suất')}${x.region?' · '+esc(x.region):''}${warn}${x.pPortion!=null||x.fPortion!=null?`<br>Đạm ${mv(x.pPortion)} · Béo ${mv(x.fPortion)} · Bột đường ${mv(x.cPortion)}`:'<br>Nguồn chỉ có năng lượng'}`:`<span class="k">${fmt(x.kcal100)} kcal</span>/100 g${x.state?' · '+esc(x.state):''}${warn}<br>Đạm ${mv(x.p100)} · Béo ${mv(x.f100)} · Bột đường ${mv(x.c100)}${x.fib100!=null?' · Xơ '+mv(x.fib100):''}`)
       :`MET ${fmt(x.met,1)} · <span class="k">${fmt(x.met*kg*0.5)} kcal</span>/30 phút${x.note?' · '+esc(x.note):''}`;
-    h+=`<button class="li" data-id="${esc(x.id)}"><div><h3>${esc(x.name)}${isE?'':`<span class="ub${x.portion?' s':''}">${x.portion?esc(x.portionLabel||'suất'):'100 g'}</span>`}</h3><p>${sub}</p></div>${isE?'<span class="plus">+</span>':''}</button>`}
+    h+=isE?`<button class="li" data-id="${esc(x.id)}"><div><h3>${esc(x.name)}</h3><p>${sub}</p></div><span class="plus">+</span></button>`:`<button class="li" data-id="${esc(x.id)}"><h3>${esc(x.name)}</h3>${x.portion?kR(x.kcalPortion,x.portionLabel||'suất'):kR(x.kcal100,isSong(x)?'100 g sống':'100 g')}</button>`}
   if(total>libMax)h+=`<button class="addm" id="more" style="width:100%">Hiện thêm</button>`;
   $('lst').innerHTML=h;$('more')&&($('more').onclick=()=>{libMax+=150;lib()});
   $('libNote').textContent=libKind==='d'?`${fmt(vD.length)} món theo cơ sở dữ liệu món ăn của Viện Dinh dưỡng (tải ngày 10/12/2026), số liệu cho 1 suất. ${fmt(vD.filter(d=>d.portionG&&!d.raw).length)} món có khối lượng đã nấu nên nhập được theo gram; món VPF ghi định lượng nguyên liệu sống nên chỉ nhập theo suất.`
