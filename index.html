@@ -270,6 +270,10 @@ header{padding-bottom:calc(var(--g)*.5)}.bar{height:clamp(44px,5.6dvh,48px)}.str
 .meal.open .det{display:block}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;gap:8px;align-items:center;padding:5px 0}
 .row+.row{border-top:1px dashed var(--line)}
+.irow{grid-template-columns:minmax(0,1fr) auto;width:100%;text-align:left;font:inherit;color:inherit;background:none}.trow+.irow{margin-top:2px}.irow b::after{content:"›";margin-left:8px;color:var(--mut);font-weight:400}
+.slr[hidden]{display:none}
+.srow{display:flex;gap:8px;align-items:center}.srow .srch{flex:1;min-width:0}
+.ldn{position:relative;flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--mut)}.ldn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ldn.on{background:var(--moss);color:var(--lime)}.ldn em{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--lime);color:var(--moss);font:700 12px/20px inherit;font-style:normal;text-align:center}.ldn em:empty{display:none}
 .row span{color:var(--mut)}
 .x{width:32px;height:32px;border-radius:10px;color:var(--mut);font-size:16px}
 .x.arm{background:var(--coral);color:#fff;width:auto;padding:0 8px;font-size:12px;font-weight:600}
@@ -334,7 +338,7 @@ header{padding-bottom:calc(var(--g)*.5)}.bar{height:clamp(44px,5.6dvh,48px)}.str
 <div class="libTop">
 <div class="ltop"><button class="bk" id="lBk" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ext" id="ext"><button id="addF">+ Món tự nhập</button><button id="addLost" class="lbtn" aria-label="Mất kiểm soát" title="Mất kiểm soát"></button><button id="addNc" class="nbtn" aria-label="Không cân được" title="Không cân được"></button><button id="addImp" class="ibtn" aria-label="Nhập mã từ Claude" title="Nhập mã"></button></div></div>
 <p id="lS" class="lsub" hidden></p>
-<label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Tìm món, thực phẩm, đồ uống…" autocomplete="off"></label>
+<div class="srow"><label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Tìm món, thực phẩm, đồ uống…" autocomplete="off"></label><button class="ldn" id="libDone" aria-label="Xong"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><em></em></button></div>
 <div class="chips" id="chips"></div>
 </div>
 <section class="card" style="padding:6px 18px 10px"><div id="lst"></div></section>
@@ -675,10 +679,10 @@ function today(){const d=days[sel],t=tot(d),B=budget(t),left=B-t.kin,C=2*Math.PI
   const meals=d?.meals||[];$('mSum').textContent=t.kin?`${fmt(t.kin)} kcal`:'Chưa ghi';
   $('meals').innerHTML=SLOTS.map(s=>{const list=meals.map((m,i)=>({m,i})).filter(o=>(SLOTS.includes(o.m.slot)?o.m.slot:'Phụ')===s).sort((a,b)=>(a.m.time||'').localeCompare(b.m.time||''));const [bg,fc,path]=ICON[s];
     const ic=`<div class="ic" style="background:${bg};color:${fc}"><svg viewBox="0 0 24 24">${path}</svg></div>`;
-    if(!list.length)return `<button class="meal" data-add="${s}">${ic}<div class="mt"><h3>${SLN[s]}</h3>${loaded?'':'<p>Đang tải…</p>'}</div><span class="plus">+</span></button>`;
-    return list.map(({m,i})=>`<div class="meal${m.lost?' lost':''}" data-open="${i}">${m.lost?`<div class="ic lic">${LOST}</div>`:m.nc?`<div class="ic nic">${NOSC}</div>`:ic}<div class="mt"><h3>${SLN[s]}${m.time?` <span>· ${esc(m.time)}</span>`:''}</h3><p>${m.lost?'<em class="lt">Mất kiểm soát</em>'+((m.items||[]).length?' · ':''):m.nc?'<em class="nt">Không cân</em>'+((m.items||[]).length?' · ':''):''}${(m.items||[]).length||!(m.lost||m.nc)?esc(m.title):''}</p></div><div class="mk">${m.kcal?`<b class="num">${fmt(m.kcal)}</b><small>kcal</small>`:''}</div>
-      <div class="det">${(m.items||[]).map((it,j)=>`<div class="row"><span>${esc(it.name)}${it.amount?' · '+esc(it.amount):''}</span><b class="num">${fmt(it.kcal)}</b><button class="x" data-del="m:${i}:${j}" aria-label="Xoá món">✕</button></div>`).join('')}
-      ${m.kcalLo?`<p>Khoảng ${fmt(m.kcalLo)}–${fmt(m.kcalHi)} kcal. ${esc(m.note||'')}</p>`:m.note?`<p>${esc(m.note)}</p>`:''}<div class="trow"><span>Giờ ăn</span><input type="time" data-mt="${i}" value="${esc(m.time||'')}"><i class="tsp"></i><button class="lk${m.lost?' on':''}" data-lost="${i}" aria-pressed="${!!m.lost}" aria-label="Mất kiểm soát" title="Mất kiểm soát">${LOST}</button><button class="lk nc${m.nc?' on':''}" data-nc="${i}" aria-pressed="${!!m.nc}" aria-label="Không cân được" title="Không cân được">${NOSC}</button><button class="lk dm" data-dm="${i}" aria-label="Xoá cả bữa" title="Xoá cả bữa">${TRASH}</button></div><button class="addm" data-add="${s}"${s==='Phụ'&&m.time?` data-t="${esc(m.time)}"`:''}>+ Thêm món vào ${s==='Phụ'?'lần ăn này':SLN[s].toLowerCase()}</button></div></div>`).join('')+(s==='Phụ'?`<button class="addm" data-add="Phụ" style="padding-left:64px">+ Thêm lần ăn phụ khác</button>`:'')}).join('');
+    if(!list.length)return `<button class="meal" data-add="${s}">${ic}<div class="mt"><h3>${SLN[s]}</h3>${loaded?'':'<p>Đang tải…</p>'}</div></button>`;
+    return list.map(({m,i})=>`<div class="meal${m.lost?' lost':''}${mOpen.has(m.id)?' open':''}" data-open="${i}" data-mid="${esc(m.id||'')}">${m.lost?`<div class="ic lic">${LOST}</div>`:m.nc?`<div class="ic nic">${NOSC}</div>`:ic}<div class="mt"><h3>${SLN[s]}${m.time?` <span>· ${esc(m.time)}</span>`:''}</h3><p>${m.lost?'<em class="lt">Mất kiểm soát</em>'+((m.items||[]).length?' · ':''):m.nc?'<em class="nt">Không cân</em>'+((m.items||[]).length?' · ':''):''}${(m.items||[]).length||!(m.lost||m.nc)?esc(m.title):''}</p></div><div class="mk">${m.kcal?`<b class="num">${fmt(m.kcal)}</b><small>kcal</small>`:''}</div>
+      <div class="det"><div class="trow"><input type="time" data-mt="${i}" aria-label="Giờ ăn" value="${esc(m.time||'')}"><i class="tsp"></i><button class="lk${m.lost?' on':''}" data-lost="${i}" aria-pressed="${!!m.lost}" aria-label="Mất kiểm soát" title="Mất kiểm soát">${LOST}</button><button class="lk nc${m.nc?' on':''}" data-nc="${i}" aria-pressed="${!!m.nc}" aria-label="Không cân được" title="Không cân được">${NOSC}</button><button class="lk dm" data-dm="${i}" aria-label="Xoá cả bữa" title="Xoá cả bữa">${TRASH}</button></div>${(m.items||[]).map((it,j)=>`<button class="row irow" data-ei="${i}:${j}" aria-label="Sửa ${esc(it.name)}"><span>${esc(it.name)}${it.amount?' · '+esc(it.amount):''}</span><b class="num">${fmt(it.kcal)}</b></button>`).join('')}
+      ${m.kcalLo?`<p>Khoảng ${fmt(m.kcalLo)}–${fmt(m.kcalHi)} kcal. ${esc(m.note||'')}</p>`:m.note?`<p>${esc(m.note)}</p>`:''}<button class="addm" data-add="${s}"${s==='Phụ'&&m.time?` data-t="${esc(m.time)}"`:''}>+ Thêm món vào ${s==='Phụ'?'lần ăn này':SLN[s].toLowerCase()}</button></div></div>`).join('')+(s==='Phụ'?`<button class="addm" data-add="Phụ" style="padding-left:64px">+ Thêm lần ăn phụ khác</button>`:'')}).join('');
   const w=d?.workouts||[];$('wSum').textContent=w.length?`${fmt(t.min)} phút · ${fmt(t.out)} kcal`:'Chưa tập';
   const wo=w.map((x,i)=>({x,i})).sort((a,b)=>(a.x.time||'99').localeCompare(b.x.time||'99'));
   $('wks').innerHTML=w.length?wo.map(({x,i})=>`<div class="meal" data-wt="${i}" style="grid-template-columns:52px minmax(0,1fr) auto"><div class="ic" style="background:#ffe6de;color:#c8482a"><svg viewBox="0 0 24 24">${WIC}</svg></div><div class="mt"><h3>${esc(x.name)}${x.time?` <span>· ${esc(x.time)}</span>`:''}</h3><p>${[x.detail,x.minutes?fmt(x.minutes)+' phút':''].filter(Boolean).map(esc).join(' · ')}</p></div><div class="mk"><b class="num" style="color:var(--coral)">${fmt(x.kcalNet)}</b><small>kcal</small></div></div>`).join('')
@@ -719,7 +723,7 @@ function rowH(r){const e=r.g[0],n=r.s.length,ul=r.s[0]?.portionLabel||'suất',x
   if(e){const v=p100(e);b=isSong(e.x)?'100 g sống':'100 g';sub=`<span class="k">${fmt(v.k)} kcal</span>/100 g${n?` · ${n} ${esc(ul)}`:''}${warn}<br>Đạm ${mv(v.p)} · Béo ${mv(v.f)} · Bột đường ${mv(v.c)}`}
   else{const x=r.s[0];b=ul;sub=`<span class="k">${fmt(x.kcalPortion)} kcal</span>/${esc(ul)}${n>1?` · ${n} ${esc(ul)}`:x.qty?' · '+esc(x.qty):x.region?' · '+esc(x.region):''}${warn}${x.pPortion!=null||x.fPortion!=null?`<br>Đạm ${mv(x.pPortion)} · Béo ${mv(x.fPortion)} · Bột đường ${mv(x.cPortion)}`:'<br>Nguồn chỉ có năng lượng'}`}
   return `<button class="li" data-row="${esc(r.k)}"><div><h3>${esc(r.name)}<span class="ub${e?'':' s'}">${esc(b)}</span></h3><p>${sub}</p></div><span class="plus">+</span></button>`}
-function lib(){if(libMode==='e'||pickBase)return libOld();
+function lib(){doneBtn();if(libMode==='e'||pickBase)return libOld();
   $('ext').hidden=false;$('lS').hidden=true;$('libNote').textContent='';
   const R=libRows();if(!R.length){$('chips').innerHTML='';$('lst').innerHTML=`<p class="tip">${vLoad||(loaded?'Thư viện chưa có dữ liệu.':'Đang tải thư viện…')}</p>`;return}
   const gs=NHOM.filter(g=>R.some(r=>r.grp===g));if(libGroup&&!gs.includes(libGroup))libGroup='';
@@ -782,22 +786,51 @@ $('ov').onclick=e=>{if(e.target===$('ov'))closeSheet()};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const dayLbl=()=>sel===ymd(new Date())?'hôm nay':dm(sel);
 
-function openFood(x,gm,slot0,tm0){if(gm&&!(x.portion&&x.portionG&&!x.raw))gm=false;const por=!!x.portion&&!gm,W=x.portionG,base=gm?W:por?1:(x.serving?.g||100);let slot=slot0||pendSlot||defSlot();
+// Thêm một món vào bữa (gộp vào bữa cùng loại và cùng giờ nếu là ăn phụ).
+let mOpen=new Set();
+function addIt(d,it,slot,tmv){const m=d.meals.find(m=>m.slot===slot&&(slot!=='Phụ'||(m.time||'')===tmv));
+  if(m){m.time=tmv;m.items=[...(m.items||[]),it];m.kcal=Math.round((+m.kcal||0)+it.kcal);for(const q of ['protein','fat','carb'])if(it[q])m[q]=Math.round(((+m[q]||0)+it[q])*10)/10;if(m.kcalLo){m.kcalLo+=it.kcal;m.kcalHi+=it.kcal}m.title=m.items.map(i=>i.name).join(', ')}
+  else d.meals.push({id:uid(),slot,time:tmv,title:it.name,kcal:it.kcal,protein:it.protein||0,fat:it.fat||0,carb:it.carb||0,items:[it],src:'app'})}
+// Nháp chọn món trong thư viện: lưu trên máy đến khi bấm Xong; mỗi món nhớ ngày, bữa, giờ đã chọn.
+const DK='teid-draft';let draft=[];try{draft=JSON.parse(localStorage.getItem(DK))||[]}catch(e){draft=[]}
+function saveDraft(){try{draft.length?localStorage.setItem(DK,JSON.stringify(draft)):localStorage.removeItem(DK)}catch(e){}doneBtn()}
+function doneBtn(){const b=$('libDone'),n=draft.length;b.hidden=libMode!=='a'||pickBase;b.classList.toggle('on',n>0);b.querySelector('em').textContent=n||'';b.setAttribute('aria-label',n?`Xong, thêm ${n} món vào bữa`:'Xong')}
+async function commitDraft(){if(!draft.length){leaveSub();return}const keep=sel,its=draft,dates=[...new Set(its.map(z=>z.date))];let ok=true,k=0;
+  for(const dt of dates){sel=dt;ok=await save(d=>{for(const z of its.filter(z=>z.date===dt)){addIt(d,z.it,z.slot,z.tm);k+=z.it.kcal}})&&ok}
+  sel=dates.includes(keep)?keep:dates.at(-1);render();if(!ok)return;draft=[];saveDraft();pendSlot='';pendTime='';toast(`Đã thêm ${its.length} món · ${fmt(k)} kcal`);leaveSub()}
+// Sửa một món đã ghi: thay món cũ bằng món mới, cộng trừ phần chênh vào tổng bữa.
+const parseAmt=a=>{const r=/^([\d.,]+)\s*(.*)$/.exec(String(a||'').trim());if(!r)return null;const v=+r[1].replace(/\./g,'').replace(',','.');return v>0?{v,u:r[2]||''}:null};
+function replaceItem(a,b,it){return save(d=>{const m=d.meals[a],o=m?.items?.[b];if(!o)return;m.items[b]=it;const dk=(+it.kcal||0)-(+o.kcal||0);m.kcal=Math.max(0,Math.round((+m.kcal||0)+dk));
+  for(const q of ['protein','fat','carb'])m[q]=Math.max(0,Math.round(((+m[q]||0)-(+o[q]||0)+(+it[q]||0))*10)/10);if(m.kcalLo){m.kcalLo+=dk;m.kcalHi+=dk}m.title=m.items.map(i=>i.name).join(', ')})}
+function armDel(a,b){$('iDel').onclick=async()=>{const e=$('iDel');if(!e.dataset.arm){e.dataset.arm=1;e.textContent='Chạm lần nữa để xoá';return}closeSheet();await del(`m:${a}:${b}`)}}
+function openItemEdit(a,b){const m=days[sel]?.meals?.[a],it=m?.items?.[b];if(!it)return;const q=parseAmt(it.amount),x=it.libId&&allFoods().find(f=>f.id===it.libId);
+  if(x&&q){const g=q.u==='g';if(g||x.portion){openFood(x,g&&!!x.portion,m.slot,m.time,{a,b,q:q.v});return}}
+  // Không tìm thấy món trong thư viện: tính lại theo tỉ lệ so với lần ghi trước.
+  const v0=q?q.v:(+it.kcal||0),u=q?q.u:'kcal';
+  sheet(`<h2 id="shT">${esc(it.name)}</h2><div class="r4"><div class="k"><b class="num" id="rk">0</b><span>kcal</span></div><div><b class="num" id="rp">–</b><span>đạm g</span></div><div><b class="num" id="rf">–</b><span>béo g</span></div><div><b class="num" id="rc">–</b><span>bột đường g</span></div></div>
+   <div class="qhd"><p class="lbl">${q?'Khối lượng':'Năng lượng'}</p><div class="stp"><button id="qm" aria-label="Giảm">−</button><span class="in"><input id="qv" type="number" inputmode="decimal" min="0" value="${v0}" aria-label="Số lượng"><i>${esc(u)}</i></span><button id="qp" aria-label="Tăng">+</button></div></div>
+   <button class="go" id="go">Lưu</button><button class="go" id="iDel" style="background:var(--soft);color:var(--coral);margin-top:8px">Xoá món</button><p class="sfoot">Món không có trong thư viện: tính lại theo tỉ lệ với lần ghi trước.</p>`,true);
+  armDel(a,b);const qv=$('qv'),st=u==='g'||u==='kcal'||u==='ml'?10:0.5,r1=z=>Math.round(z*10)/10;
+  const calc=()=>{const v=Math.max(0,+qv.value||0),r=v/v0;$('rk').textContent=fmt(it.kcal*r);for(const [id,q2] of [['rp','protein'],['rf','fat'],['rc','carb']])$(id).textContent=it[q2]!=null?fmt(it[q2]*r,1):'–';$('go').disabled=!v;return r};calc();
+  qv.oninput=calc;$('qm').onclick=()=>{qv.value=Math.max(0,(+qv.value||0)-st);calc()};$('qp').onclick=()=>{qv.value=(+qv.value||0)+st;calc()};
+  $('go').onclick=async()=>{const r=calc(),v=+qv.value;if(!v)return;const n={...it,kcal:Math.round(it.kcal*r)};for(const q2 of ['protein','fat','carb'])if(it[q2]!=null)n[q2]=r1(it[q2]*r);if(q)n.amount=`${fmt(v,1)}${u?' '+u:''}`;
+    if(await replaceItem(a,b,n)){closeSheet();toast('Đã sửa '+it.name)}}}
+function openFood(x,gm,slot0,tm0,ed){if(gm&&!(x.portion&&x.portionG&&!x.raw))gm=false;const por=!!x.portion&&!gm,W=x.portionG,base=gm?W:por?1:(x.serving?.g||100);let slot=slot0||pendSlot||defSlot();
   const qc=gm?[.5,1,1.5].map(r=>Math.round(W*r)):por?[0.5,1,1.5,2]:[...(x.serving?[x.serving.g]:[]),50,100,150,200].filter((v,i,a)=>a.indexOf(v)===i);
   const tpH=x.tp?`<details class="tpx"><summary>Thành phần${x.raw?'':' 1 '+esc(x.portionLabel||'suất')}${x._C&&x.adj?' (đã chỉnh)':''} · ${fmt(W)} g${x.raw?' trước chế biến':''}${x.code||x.custom||x._C?'<button class="tpe" id="adj">Chỉnh</button>':''}</summary><ul>${x.tp.map(t=>`<li><span>${esc(t[0])}</span><b class="num">${fmt(t[1],1)} ${t[2]==='ml'?'ml':'g'}</b></li>`).join('')}</ul></details>`:'';
 
-  const RW=!pickBase&&rowOfId.get(x.id),gMode=!x.portion||gm,cur=RW?(gMode?RW.g:RW.s.map(z=>({x:z,gm:false}))):[];
+  const RW=!pickBase&&!ed&&rowOfId.get(x.id),gMode=!x.portion||gm,cur=RW?(gMode?RW.g:RW.s.map(z=>({x:z,gm:false}))):[];
   const segR=RW&&RW.g.length&&RW.s.length?`<div class="seg2 um" id="uR"><button data-m="g"${gMode?' class="on"':''}>Gram</button><button data-m="s"${gMode?'':' class="on"'}>${esc((RW.s[0].portionLabel||'suất').replace(/^./,c=>c.toUpperCase()))}</button></div>`:'';
   const srcH=cur.length>1?`<div class="chips" id="uS">${cur.map((e,i)=>`<button class="chip${e.x===x?' on':''}" data-si="${i}">${fmt(gMode?p100(e).k:e.x.kcalPortion)} · ${esc(srcLbl(e.x))}${!gMode&&e.x.qty?' · '+esc(e.x.qty):''}</button>`).join('')}</div>`:'';
-  const segH=RW?segR:x.portion&&W&&!x.raw?`<div class="seg2 um" id="uM"><button data-m="s"${gm?'':' class="on"'}>${esc((x.portionLabel||'suất').replace(/^./,c=>c.toUpperCase()))}</button><button data-m="g"${gm?' class="on"':''}>Gram</button></div>`:'';
+  const segH=RW?segR:ed?'':x.portion&&W&&!x.raw?`<div class="seg2 um" id="uM"><button data-m="s"${gm?'':' class="on"'}>${esc((x.portionLabel||'suất').replace(/^./,c=>c.toUpperCase()))}</button><button data-m="g"${gm?' class="on"':''}>Gram</button></div>`:'';
   const foot=`<p class="sfoot">${esc(x.src)}${x.code?' · '+esc(x.code):''}${x.region?' · '+esc(x.region):''}${x.state&&!x.portion?' · '+esc(x.state):''}${x.na100!=null||x.naPortion!=null?` · natri ${fmt(x.portion?x.naPortion:x.na100,0)} mg/${x.portion?esc(x.portionLabel||'suất'):'100 g'}`:''}${x.note?'<br>'+esc(x.note):''}</p>`;
-  const isFav=RW&&(store.fav||[]).includes(RW.k);
+  const isFav=RW&&(store.fav||[]).includes(RW.k);const toDraft=!ed&&libMode==='a'&&location.hash==='#thu-vien';
   sheet(`${RW?`<div class="tt"><h2 id="shT">${esc(x.name)}</h2><button class="fav${isFav?' on':''}" id="fav" aria-label="Yêu thích" aria-pressed="${!!isFav}"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></button></div>`:`<h2 id="shT">${esc(x.name)}</h2>`}${por&&x.qty?`<p class="tip" style="margin-top:2px">1 ${esc(x.portionLabel||'suất')} = ${esc(x.qty)}</p>`:''}${x.warn?`<p class="tip" style="margin-top:4px;color:var(--coral)">Số liệu nguồn lệch: năng lượng không khớp đạm, béo, bột đường.</p>`:''}
   <div class="r4"><div class="k"><b class="num" id="rk">0</b><span>kcal</span></div><div><b class="num" id="rp">–</b><span>đạm g</span></div><div><b class="num" id="rf">–</b><span>béo g</span></div><div><b class="num" id="rc">–</b><span>bột đường g</span></div></div>
-  ${tpH}<div class="qhd">${segH||`<p class="lbl">${isSong(x)?'Khối lượng sống':'Khối lượng'}</p>`}<div class="stp"><button id="qm" aria-label="Giảm">−</button><span class="in"><input id="qv" type="number" inputmode="decimal" min="0" step="${por?0.5:5}" value="${base}" aria-label="${por?'Số '+esc(x.portionLabel||'suất'):'Khối lượng'}"><i>${por?esc(x.portionLabel||'suất'):'g'}</i></span><button id="qp" aria-label="Tăng">+</button></div></div>${srcH}
+  ${tpH}<div class="qhd">${segH||`<p class="lbl">${isSong(x)?'Khối lượng sống':'Khối lượng'}</p>`}<div class="stp"><button id="qm" aria-label="Giảm">−</button><span class="in"><input id="qv" type="number" inputmode="decimal" min="0" step="${por?0.5:5}" value="${ed?.q??base}" aria-label="${por?'Số '+esc(x.portionLabel||'suất'):'Khối lượng'}"><i>${por?esc(x.portionLabel||'suất'):'g'}</i></span><button id="qp" aria-label="Tăng">+</button></div></div>${srcH}
   <div class="chips">${qc.map((v,i)=>`<button class="chip" data-q="${v}">${gm?fmt(v)+' g':por?fmt(v,1)+' '+esc(x.portionLabel||'suất'):(x.serving&&v===x.serving.g?esc(x.serving.label)+' · ':'')+v+' g'}</button>`).join('')}</div>
-  <div class="slr" style="margin-top:12px"><div class="chips" id="sl">${SLOTS.map(s=>`<button class="chip${s===slot?' on':''}" data-s="${s}">${s==='Phụ'?'Phụ':s}</button>`).join('')}</div><input id="tm" type="time" aria-label="Giờ ăn" value="${tm0||pendTime||slotTime(slot)}"></div>
-  <button class="go" id="go">Thêm vào ${dayLbl()}</button>${foot}`,!!slot0);let tmEdited=!!tm0;
+  <div class="slr" style="margin-top:12px"${ed?' hidden':''}><div class="chips" id="sl">${SLOTS.map(s=>`<button class="chip${s===slot?' on':''}" data-s="${s}">${s==='Phụ'?'Phụ':s}</button>`).join('')}</div><input id="tm" type="time" aria-label="Giờ ăn" value="${tm0||pendTime||slotTime(slot)}"></div>
+  <button class="go" id="go">${ed?'Lưu':toDraft?'Chọn món':'Thêm vào '+dayLbl()}</button>${ed?'<button class="go" id="iDel" style="background:var(--soft);color:var(--coral);margin-top:8px">Xoá món</button>':''}${foot}`,!!slot0);if(ed)armDel(ed.a,ed.b);let tmEdited=!!tm0;
   if($('adj'))$('adj').onclick=e=>{e.preventDefault();e.stopPropagation();openCompose(x,slot,tmEdited?$('tm').value:'')};$('tm').oninput=()=>tmEdited=true;
   const qv=$('qv'),sc=v=>gm?v/W:v,nut=(v,a,b)=>{const z=(por||gm)?x[b]:x[a];return z==null||z===''?null:((por||gm)?sc(v)*z:v*z/100)},calc=()=>{const v=Math.max(0,+qv.value||0);const k=(por||gm)?sc(v)*x.kcalPortion:v*x.kcal100/100,p=nut(v,'p100','pPortion'),f=nut(v,'f100','fPortion'),c=nut(v,'c100','cPortion');
     $('rk').textContent=fmt(k);$('rp').textContent=p==null?'–':fmt(p,1);$('rf').textContent=f==null?'–':fmt(f,1);$('rc').textContent=c==null?'–':fmt(c,1);$('go').disabled=!v;return{v,k,p,f,c}};calc();
@@ -810,9 +843,10 @@ function openFood(x,gm,slot0,tm0){if(gm&&!(x.portion&&x.portionG&&!x.raw))gm=fal
   $('sl').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;slot=b.dataset.s;$('sl').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));if(!tmEdited)$('tm').value=slotTime(slot)};
   $('go').onclick=async()=>{const {v,k,p,f,c}=calc();if(!v)return;$('go').disabled=true;const r1=z=>Math.round(z*10)/10;
     const it={name:x.name,amount:por?`${fmt(v,1)} ${x.portionLabel||'suất'}`:`${fmt(v)} g`,kcal:Math.round(k),libId:x.id};if(x.adj)it.adj=x.adj;if(p!=null)it.protein=r1(p);if(f!=null)it.fat=r1(f);if(c!=null)it.carb=r1(c);
-    const tmv=$('tm').value||nowHM();const ok=await save(d=>{const m=d.meals.find(m=>m.slot===slot&&(slot!=='Phụ'||(m.time||'')===tmv));
-      if(m){m.time=tmv;m.items=[...(m.items||[]),it];m.kcal=Math.round((+m.kcal||0)+it.kcal);for(const q of ['protein','fat','carb'])if(it[q])m[q]=Math.round(((+m[q]||0)+it[q])*10)/10;if(m.kcalLo){m.kcalLo+=it.kcal;m.kcalHi+=it.kcal}m.title=m.items.map(i=>i.name).join(', ')}
-      else d.meals.push({id:uid(),slot,time:tmv,title:it.name,kcal:it.kcal,protein:it.protein||0,fat:it.fat||0,carb:it.carb||0,items:[it],src:'app'})});
+    if(ed){if(await replaceItem(ed.a,ed.b,it)){closeSheet();toast('Đã sửa '+x.name)}else $('go').disabled=false;return}
+    const tmv=$('tm').value||nowHM();
+    if(toDraft){draft.push({it,slot,tm:tmv,date:sel});saveDraft();closeSheet();toast(`Đã chọn ${x.name} · ${draft.length} món`);return}
+    const ok=await save(d=>addIt(d,it,slot,tmv));
     if(ok){toast(`Đã thêm ${x.name} · ${fmt(k)} kcal`);pendSlot='';pendTime='';hideSheet();if(location.hash==='#thu-vien'){if(subFromHome&&history.state?.sheet){subFromHome=false;history.go(-2)}else{if(history.state?.sheet)history.back();setTimeout(leaveSub,60)}}else closeSheet()}else $('go').disabled=false}}
 
 // ===== Điều chỉnh thành phần món & món tự làm =====
@@ -1080,7 +1114,8 @@ $('meals').onclick=e=>{const dm=e.target.closest('[data-dm]');if(dm){e.stopPropa
   const lb=e.target.closest('[data-lost],[data-nc]');if(lb){e.stopPropagation();const nc='nc' in lb.dataset,f=nc?'nc':'lost',g=nc?'lost':'nc',i=+lb.dataset[f];let on=false;save(d=>{const m=d.meals[i];if(!m)return;on=!m[f];if(on){m[f]=true;delete m[g]}else{delete m[f];if(!(m.items||[]).length)d.meals.splice(i,1)}}).then(ok=>ok&&toast(on?(nc?'Đã đánh dấu không cân được':'Đã đánh dấu mất kiểm soát'):'Đã bỏ đánh dấu'));return}
   const x=e.target.closest('[data-del]');if(x){e.stopPropagation();if(x.classList.contains('arm'))del(x.dataset.del);else{x.classList.add('arm');x.textContent='Xoá?';setTimeout(()=>{x.classList.remove('arm');x.textContent='✕'},3000)}return}
   const a=e.target.closest('[data-add]');if(a){pendSlot=a.dataset.add;pendTime=a.dataset.t||'';libMode='a';$('q').value='';libKind='';libGroup='';openSub('#thu-vien');return}
-  if(e.target.closest('input,.trow'))return;const o=e.target.closest('[data-open]');if(o)o.classList.toggle('open')};
+  const ei=e.target.closest('[data-ei]');if(ei){e.stopPropagation();const [a,b]=ei.dataset.ei.split(':').map(Number);openItemEdit(a,b);return}
+  if(e.target.closest('input,.trow'))return;const o=e.target.closest('[data-open]');if(o){const on=o.classList.toggle('open'),id=o.dataset.mid;if(id)on?mOpen.add(id):mOpen.delete(id)}};
 $('wks').onclick=e=>{const x=e.target.closest('[data-del]');if(!x)return;if(x.classList.contains('arm'))del(x.dataset.del);else{x.classList.add('arm');x.textContent='Xoá?';setTimeout(()=>{x.classList.remove('arm');x.textContent='✕'},3000)}};
 $('addW').onclick=openSports;
 // Thẻ sổ xuống: nhớ trạng thái mở/đóng trên máy.
@@ -1211,7 +1246,7 @@ function openProf(){const p=store.profile||{};const v=(k,d='')=>esc(p[k]??d);
   $('go').onclick=()=>{store.profile={...(store.profile||{}),...read()};prof=compProf(store.profile);persist();closeSheet();render();$('onb').hidden=!!prof.kcalTarget;toast('Đã lưu hồ sơ')}}
 function meShow(o){meOpen=o;$('v-me').hidden=!o||$('v-prog').hidden;$('secP').classList.toggle('open',o);$('bProf').setAttribute('aria-expanded',o);$('pSum').textContent=prof.kcalTarget?`${fmt(prof.kcalTarget)} kcal/ngày`:'';if(o){meFill();meSum()}}
 $('bProf').onclick=()=>{meShow(!meOpen);if(meOpen)setTimeout(()=>$('v-me').scrollIntoView({behavior:'smooth',block:'start'}),30)};
-$('stk').onclick=()=>openSub('#ca-nhan');$('pBk').onclick=leaveSub;$('lBk').onclick=leaveSub;
+$('stk').onclick=()=>openSub('#ca-nhan');$('pBk').onclick=leaveSub;$('lBk').onclick=()=>{if(libMode==='a'&&draft.length)toast(`Nháp còn ${draft.length} món, bấm Xong để thêm vào bữa`);leaveSub()};$('libDone').onclick=commitDraft;
 $('v-me').addEventListener('input',e=>{if(e.target.matches('input,select'))meSave()});
 $('v-me').addEventListener('change',e=>{if(e.target.matches('input,select'))meSave()});
 $('iSex').onclick=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();store.profile={...(store.profile||{}),sex:b.dataset.v};meSave();meFill()};
