@@ -1430,6 +1430,22 @@
    "note": "Tính cho cả gói gồm vắt và gói gia vị, chưa gồm đồ ăn thêm.",
    "state": "ăn liền",
    "en": "mì tôm, mì gói, ăn liền, instant noodles, miliket"
+  },
+  {
+   "id": "bk-richy-kenju-nougat",
+   "group": "Bánh kẹo đóng gói",
+   "name": "Bánh quy kem dẻo nougat Richy Kenju (gói 15,5 g)",
+   "portion": true,
+   "portionLabel": "gói",
+   "portionG": 15.5,
+   "kcalPortion": 65,
+   "pPortion": 1.5,
+   "fPortion": 2.25,
+   "cPortion": 10,
+   "naPortion": 95,
+   "src": "Nhãn bao bì (ảnh Sơn chụp 14/12/2026): 2 gói (31 g) = 130 kcal",
+   "state": "ăn liền",
+   "en": "bánh quy, cracker, nougat, kenju, richy, bánh kẹo"
   }
  ]
 }
