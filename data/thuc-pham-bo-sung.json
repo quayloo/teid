@@ -1,7 +1,8 @@
 {
  "meta": {
   "note": "Thực phẩm bổ sung ngoài dữ liệu Viện Dinh dưỡng",
-  "note_an_lien": "Nhóm \"Mì, phở ăn liền\": số liệu trên nhãn nhà sản xuất (Acecook Việt Nam, trang sản phẩm acecookvietnam.vn, tra ngày 12/12/2026), tính cho 1 gói/ly/tô gồm cả gói gia vị."
+  "note_an_lien": "Nhóm \"Mì, phở ăn liền\": số liệu trên nhãn nhà sản xuất (Acecook Việt Nam, trang sản phẩm acecookvietnam.vn, tra ngày 12/12/2026), tính cho 1 gói/ly/tô gồm cả gói gia vị.",
+  "note_an_vat": "Món ăn vặt id av-*: tools/build_an_vat.py, tính từ thành phần (Viện Dinh dưỡng, USDA FDC tra 17/12/2026); định lượng thành phần là giả định, tên món ghi \"(ước tính)\"."
  },
  "items": [
   {
@@ -1463,6 +1464,134 @@
     "g": 190
    },
    "note": "Ước tính: chuối xanh nấu 60%, đậu phụ rán 10%, ba chỉ luộc 7%, nước và lá 23%."
+  },
+  {
+   "id": "av-trung-cut-lon-luoc",
+   "group": "Món ăn vặt",
+   "name": "Trứng cút lộn luộc (ước tính)",
+   "en": "balut quail egg, hột vịt lộn cút",
+   "kcal100": 182.0,
+   "p100": 13.6,
+   "f100": 12.4,
+   "c100": 4.0,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín",
+   "note": "Lấy theo trứng vịt lộn (Viện 9010); 1 quả ≈ 10 g như trứng cút Viện. Cân phần đã bóc vỏ.",
+   "serving": {
+    "label": "1 quả",
+    "g": 10
+   }
+  },
+  {
+   "id": "av-trung-cut-lon-xao-me",
+   "group": "Món ăn vặt",
+   "name": "Trứng cút lộn xào me (ước tính)",
+   "en": "balut quail egg tamarind",
+   "kcal100": 197.6,
+   "p100": 10.3,
+   "f100": 12.3,
+   "c100": 11.4,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín",
+   "note": "1 đĩa: cút lộn 100 g, me 15 g, đường 10 g, dầu 5 g, tỏi, nước mắm, rau răm.",
+   "serving": {
+    "label": "1 đĩa",
+    "g": 141
+   }
+  },
+  {
+   "id": "av-oc-len-xao-dua",
+   "group": "Món ăn vặt",
+   "name": "Ốc len xào dừa (ước tính)",
+   "en": "snail coconut milk",
+   "kcal100": 186.2,
+   "p100": 11.9,
+   "f100": 12.8,
+   "c100": 7.3,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng và USDA",
+   "state": "chín",
+   "note": "Phần ăn được, không vỏ. 1 đĩa: thịt ốc len 80 g, nước cốt dừa 60 g, dầu 5 g, sả, tỏi, đường, nước mắm.",
+   "serving": {
+    "label": "1 đĩa",
+    "g": 168
+   }
+  },
+  {
+   "id": "av-bach-tuoc-nuong",
+   "group": "Món ăn vặt",
+   "name": "Bạch tuộc nướng (không sốt)",
+   "en": "octopus grilled, bạch tuộc luộc, hấp",
+   "kcal100": 164.0,
+   "p100": 29.8,
+   "f100": 2.1,
+   "c100": 4.4,
+   "src": "USDA FoodData Central 174249",
+   "state": "chín",
+   "note": "USDA FDC 174249, bạch tuộc chín không sốt (Viện chưa có)."
+  },
+  {
+   "id": "av-goi-cuon-tom-thit",
+   "group": "Món ăn vặt",
+   "name": "Gỏi cuốn tôm thịt (ước tính)",
+   "en": "fresh spring roll, cuốn tôm thịt",
+   "kcal100": 119.2,
+   "p100": 5.7,
+   "f100": 3.1,
+   "c100": 17.1,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín",
+   "note": "1 cuốn: bánh đa nem 8 g, bún 30 g, tôm 12 g, thịt luộc 12 g, rau 15 g. Chưa gồm nước chấm.",
+   "serving": {
+    "label": "1 cuốn",
+    "g": 85
+   }
+  },
+  {
+   "id": "av-bot-chien-trung",
+   "group": "Món ăn vặt",
+   "name": "Bột chiên trứng (ước tính)",
+   "en": "fried rice flour cake with egg",
+   "kcal100": 168.3,
+   "p100": 4.7,
+   "f100": 7.9,
+   "c100": 19.6,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín",
+   "note": "1 đĩa: bánh bột gạo 150 g (theo bánh phở Viện), trứng 50 g, dầu 15 g, xì dầu, đu đủ ngâm 30 g.",
+   "serving": {
+    "label": "1 đĩa",
+    "g": 258
+   }
+  },
+  {
+   "id": "av-chan-ga-sa-tac",
+   "group": "Món ăn vặt",
+   "name": "Chân gà sả tắc (ước tính)",
+   "en": "chicken feet lemongrass kumquat",
+   "kcal100": 200.9,
+   "p100": 16.7,
+   "f100": 12.5,
+   "c100": 4.4,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng và USDA",
+   "state": "chín",
+   "note": "Chân gà luộc 85% (USDA 171119), sả, tắc, ớt, đường, nước mắm; đã ráo nước ngâm."
+  },
+  {
+   "id": "av-so-diep-nuong-mo-hanh",
+   "group": "Món ăn vặt",
+   "name": "Sò điệp nướng mỡ hành (ước tính)",
+   "en": "scallop grilled scallion oil",
+   "kcal100": 223.8,
+   "p100": 10.6,
+   "f100": 18.0,
+   "c100": 4.3,
+   "src": "Claude ước tính từ thành phần, số liệu Viện Dinh dưỡng",
+   "state": "chín",
+   "note": "1 con: thịt sò điệp 15 g (Viện 8080014), mỡ hành 5 g, lạc rang 2 g.",
+   "serving": {
+    "label": "1 con",
+    "g": 22
+   }
   }
  ]
 }

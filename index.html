@@ -708,8 +708,8 @@ const allFoods=()=>[...vD,...vC,...vQ,...vF,...foods];
 let NH={},SONG=new Set(),rowsC=null,rowsSig='',rowOfId=new Map();
 const NHOM=['Cơm, xôi, cháo','Bún, phở, mì, miến','Thịt, trứng','Cá, hải sản','Rau, canh, đậu phụ','Bánh','Chè, đồ ngọt','Quả, hạt','Đồ uống','Gia vị, nước chấm','Đóng gói','Món tự làm','Khác'];
 const nkey=s=>String(s||'').toLowerCase().normalize('NFC').replace(/\s+/g,' ').trim().replace(/ \(chín\)$/,'').replace(/[,.;:()\/+\-–]/g,' ').replace(/\s+/g,' ').trim();
-const SYN=[['mỳ','mì'],['heo','lợn'],['bắp','ngô'],['đỗ','đậu'],['rán','chiên'],['trái','quả'],['sà lách','xà lách'],['thì là','thìa là'],['patê','pate'],['ba tê','pate']];
-const SYNN=[['my','mi'],['heo','lon'],['bap','ngo'],['ran','chien'],['sa lach','xa lach'],['thi la','thia la']];
+const SYN=[['nghêu','ngao'],['hột vịt','trứng vịt'],['hột gà','trứng gà'],['hột cút','trứng cút'],['mỳ','mì'],['heo','lợn'],['bắp','ngô'],['đỗ','đậu'],['rán','chiên'],['trái','quả'],['sà lách','xà lách'],['thì là','thìa là'],['patê','pate'],['ba tê','pate']];
+const SYNN=[['ngheu','ngao'],['hot vit','trung vit'],['hot ga','trung ga'],['hot cut','trung cut'],['my','mi'],['heo','lon'],['bap','ngo'],['ran','chien'],['sa lach','xa lach'],['thi la','thia la']];
 const syn=(t,L)=>L.reduce((z,[a,b])=>z.replace(new RegExp('(^| )'+a+'(?= |$)','g'),'$1'+b),t);
 const mkey=n=>syn(nkey(n),SYN);
 // Tách số lượng khỏi tên món của Viện: "Bánh rán vừng (5 chiếc)" → tên "Bánh rán vừng", suất "5 chiếc".
@@ -739,12 +739,14 @@ function lib(){doneBtn();$('lst').classList.toggle('kc',libMode!=='e');if(libMod
   $('chips').innerHTML=`<button class="chip${libGroup?'':' on'}" data-g="">Tất cả</button>`+gs.map(g=>`<button class="chip${g===libGroup?' on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
   const raw=$('q').value.trim(),q0=nkey(raw),dia=norm(q0)!==q0,ql=syn(q0,SYN),qn=syn(norm(q0),SYNN);
   for(const r of R)if(r.sk==null){r.sk=r.k+' | '+syn(nkey(r.nm),SYN);r.sn=syn(norm(r.sk+' '+nkey(r.en)),SYNN)}
-  const hit=r=>dia?r.sk.includes(ql):r.sn.includes(qn),st=r=>dia?r.sk.startsWith(ql):r.sn.startsWith(qn);
+  // Tìm theo từng từ, không cần đúng thứ tự: "ốc luộc" ra "Ốc vặn luộc"; từ phải khớp đầu một từ trong tên ("ốc" không ra "ngũ cốc").
+  const qw=(dia?ql:qn).split(' ').filter(Boolean).map(w=>' '+w),tx=r=>' '+(dia?r.sk:r.sn).replace(/\|/g,' ');
+  const hit=r=>{const t=tx(r);return qw.every(w=>t.includes(w))},st=r=>dia?r.sk.startsWith(ql):r.sn.startsWith(qn),ph=r=>(dia?r.sk.includes(ql):r.sn.includes(qn))?0:1;
   let it=R.filter(r=>(!libGroup||r.grp===libGroup)&&(!raw||hit(r)));
   if(!it.length){$('lst').innerHTML=`<p class="tip">Không tìm thấy “${esc(raw)}”${libGroup?' trong nhóm '+esc(libGroup):''}. Dùng nút Món tự nhập, hoặc gửi ảnh, tên món cho Claude.</p>`;return}
   const cnt=new Map(),c=r=>cnt.get(r)||0;for(const d of Object.values(days))for(const m of d.meals||[])for(const i of m.items||[]){const r=i.libId&&rowOfId.get(i.libId);if(r)cnt.set(r,c(r)+1)}
   const fv0=new Set(libGroup&&!raw?store.fav||[]:[]),f=r=>fv0.has(r.k)?0:1;
-  it.sort((a,b)=>(raw?(st(a)?0:1)-(st(b)?0:1):NHOM.indexOf(a.grp)-NHOM.indexOf(b.grp))||f(a)-f(b)||c(b)-c(a)||(raw?a.name.length-b.name.length:0)||a.name.localeCompare(b.name,'vi'));
+  it.sort((a,b)=>(raw?(st(a)?0:1)-(st(b)?0:1)||ph(a)-ph(b):NHOM.indexOf(a.grp)-NHOM.indexOf(b.grp))||f(a)-f(b)||c(b)-c(a)||(raw?a.name.length-b.name.length:0)||a.name.localeCompare(b.name,'vi'));
   const total=it.length;it=it.slice(0,libMax);let h=raw?`<div class="gh">${fmt(total)} kết quả</div>`:libGroup?`<div class="gh">${esc(libGroup)}</div>`:'',cg=null;
   if(!raw&&!libGroup){const fv=new Set(store.fav||[]),fr=R.filter(r=>fv.has(r.k)).sort((a,b)=>c(b)-c(a)||a.name.localeCompare(b.name,'vi'));if(fr.length)h+=`<div class="gh">Yêu thích</div>`+fr.map(rowH).join('');
     const seen=new Set(fr),rec=[];for(const k of Object.keys(days).sort().reverse())for(const m of days[k].meals||[])for(const i of m.items||[]){const r=i.libId&&rowOfId.get(i.libId)||R.find(z=>z.k===mkey(i.name));if(r&&!seen.has(r)&&rec.length<8){seen.add(r);rec.push(r)}}
