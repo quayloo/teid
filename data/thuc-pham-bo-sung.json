@@ -1592,6 +1592,23 @@
     "label": "1 con",
     "g": 22
    }
+  },
+  {
+   "id": "dg-truong-foods-thit-chua-toi-ot",
+   "group": "Thịt chế biến đóng gói",
+   "name": "Thịt chua vị tỏi ớt Trường Foods",
+   "portion": true,
+   "portionLabel": "hộp",
+   "portionG": 180,
+   "kcalPortion": 439.2,
+   "pPortion": 34.9,
+   "fPortion": 21.2,
+   "cPortion": 27.2,
+   "naPortion": 943.2,
+   "src": "Nhãn bao bì (ảnh Sơn chụp 18/12/2026), hộp 180 g",
+   "note": "Nhãn ghi giá trị trung bình trong 100 g, không nói có gồm gói tương ớt ăn kèm hay không. Không ăn lá ổi trong hộp.",
+   "state": "ăn liền",
+   "en": "thịt chua, nem chua, truong foods, đóng gói"
   }
  ]
 }
